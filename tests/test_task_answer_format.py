@@ -9,7 +9,7 @@ from tfl.automata import DFA, NFA, counterexample, dfa_of
 from tfl.glushkov import glushkov
 from tfl.regex import parse
 from tfl.words import iter_words
-from tools.check_task_answer import check_document, check_task, main
+from tools.check_task_answer import check_document, check_task, check_github_document, main
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +40,40 @@ SAMPLE = """## Задача. Однозначность
 
 def test_examples_have_open_conditions_and_two_closed_sibling_spoilers():
     assert check_document(EXAMPLES.read_text(encoding="utf-8")) == []
+    assert check_github_document(EXAMPLES.read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize(('formula', 'issue'), [
+    (r'$\operatorname{val}(x)$', 'unsupported-math-command'),
+    (r'\[x=1\]', 'legacy-math-delimiter'),
+    ('$$x=1$$', 'github-double-dollar'),
+    ('$x=1', 'unclosed-math'),
+    ('$`x=1$', 'unclosed-math'),
+    ('`$x$`', 'math-in-code'),
+    ('| $|w|$ | текст |', 'raw-pipe-in-math'),
+    ('prefix $`\\displaystyle x=1`$', 'display-math-own-line'),
+])
+def test_github_math_regressions(formula, issue):
+    text = SAMPLE.replace('## Задача.', '## Задача 1.').replace(
+        'У слова `abaab`', formula + '\n\nУ слова `abaab`')
+    assert issue in check_github_document(text)
+
+
+def test_github_math_with_backticks_inequality_and_table():
+    formula = r'$`\displaystyle L=\{w\mid 0\le [w]_2<n\}`$'
+    text = SAMPLE.replace('## Задача.', '## Задача 1.').replace(
+        'У слова `abaab`', formula + '\n\nПри $x<y$ и $\\lvert w\\rvert>0$.\n\nУ слова `abaab`')
+    assert check_github_document(text) == []
+    assert 'table-column-count' in check_github_document(text.replace(
+        'У слова `abaab`', '| A | B |\n|---|---|\n| `a|b` | c |\n\nУ слова `abaab`'))
+
+
+def test_github_spoiler_spacing_and_outer_fence():
+    text = SAMPLE.replace('## Задача.', '## Задача 1.')
+    assert check_github_document(text) == []
+    assert 'blank-after-summary' in check_github_document(text.replace('</summary>\n\n', '</summary>\n'))
+    assert 'blank-before-details-close' in check_github_document(text.replace('\n\n</details>', '\n</details>'))
+    assert 'github-task-heading' in check_github_document('````markdown\n' + text + '\n````')
 
 
 @pytest.mark.parametrize(

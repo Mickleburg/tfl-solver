@@ -98,6 +98,8 @@ def check_task(markdown: str) -> list[str]:
     issues = list(parser.issues)
     if parser.depth:
         issues.append("unclosed-details")
+    if parser.in_summary:
+        issues.append("unclosed-summary")
     before = "".join(parser.before)
     condition = re.search(r"(?m)^### Условие\s*$", before)
     if not condition:
@@ -134,12 +136,96 @@ def check_document(markdown: str) -> list[str]:
     return issues
 
 
+def check_github_document(markdown: str) -> list[str]:
+    """Strict authoring profile, not a GitHub renderer or a proof checker.
+
+    Accept single-line $...$ and $`...`$ only. Literal code fences are ignored;
+    a wrapping fence around the entire document is not an issue body.
+    """
+    text = _without_fences(markdown)
+    issues = check_document(markdown)
+    headings = re.findall(r"(?m)^## Задача[^\n]*", text)
+    if not headings or any(not re.fullmatch(r"## Задача \d+[а-яА-Я]?\. \S.*", h) for h in headings):
+        issues.append("github-task-heading")
+    lines = text.splitlines()
+    table_columns = None
+    for number, line in enumerate(lines):
+        if "</summary>" in line and number + 1 < len(lines) and lines[number + 1].strip():
+            issues.append("blank-after-summary")
+        if "</details>" in line and number and lines[number - 1].strip():
+            issues.append("blank-before-details-close")
+        if re.search(r"\\(?:operatorname|begin\{(?:aligned|array)\})", line):
+            issues.append("unsupported-math-command")
+        if any(token in line for token in (r"\[", r"\]", r"\(", r"\)")):
+            issues.append("legacy-math-delimiter")
+        # Scan math before inline code, because GitHub's $`...`$ is math.
+        i = 0
+        while i < len(line):
+            if line[i] == "\\":
+                i += 2
+                continue
+            if line[i] == "`":
+                ticks = re.match(r"`+", line[i:])[0]
+                end = line.find(ticks, i + len(ticks))
+                if end < 0:
+                    issues.append("unclosed-inline-code")
+                    break
+                if re.search(r"\$|\\(?:frac|mathrm|displaystyle|lvert|mid)\b", line[i:end]):
+                    issues.append("math-in-code")
+                i = end + len(ticks)
+                continue
+            if line[i] != "$":
+                i += 1
+                continue
+            if line.startswith("$$", i):
+                issues.append("github-double-dollar")
+                i += 2
+                continue
+            start = i
+            code_math = line.startswith("$`", i)
+            opening = 2 if code_math else 1
+            closing = "`$" if code_math else "$"
+            end = i + opening
+            while end < len(line):
+                if line[end] == "\\":
+                    end += 2
+                elif line.startswith(closing, end):
+                    break
+                else:
+                    end += 1
+            if end >= len(line):
+                issues.append("unclosed-math")
+                break
+            body = line[i + opening:end]
+            if "|" in body and line.strip().startswith("|"):
+                issues.append("raw-pipe-in-math")
+            if not body.strip():
+                issues.append("empty-math")
+            if r"\displaystyle" in body:
+                if not code_math or line.strip() != line[start:end + len(closing)]:
+                    issues.append("display-math-own-line")
+                if (number == 0 or lines[number - 1].strip()
+                        or number + 1 == len(lines) or lines[number + 1].strip()):
+                    issues.append("display-math-blank-lines")
+            i = end + len(closing)
+        if line.strip().startswith("|"):
+            columns = len(re.split(r"(?<!\\)\|", line.strip())) - 2
+            if table_columns is not None and columns != table_columns:
+                issues.append("table-column-count")
+            table_columns = columns
+        else:
+            table_columns = None
+    return sorted(set(issues))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
+    parser.add_argument("--github", action="store_true", help="strict GitHub Issue authoring profile")
     args = parser.parse_args(argv)
     try:
-        issues = check_document(args.file.read_text(encoding="utf-8-sig"))
+        checker = check_github_document if args.github else check_document
+        issues = checker(args.file.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError) as error:
         print(f"ERROR: {error}")
         return 2
