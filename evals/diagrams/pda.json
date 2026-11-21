@@ -1,0 +1,16 @@
+{
+  "kind": "pda",
+  "title": "PDA: a^n b^n; n >= 0",
+  "states": ["push", "pop", "accept"],
+  "start": "push",
+  "start_stack": ["bottom"],
+  "accept_by": "state",
+  "finals": ["accept"],
+  "transitions": [
+    {"from":"push","to":"push","read":"a","pop":["bottom"],"push":["counter_A","counter_B","counter_C","bottom"]},
+    {"from":"push","to":"push","read":"a","pop":["counter_A"],"push":["counter_A","counter_B","counter_C","counter_A"]},
+    {"from":"push","to":"pop","read":null,"pop":[],"push":[]},
+    {"from":"pop","to":"pop","read":"b","pop":["counter_A","counter_B","counter_C"],"push":[]},
+    {"from":"pop","to":"accept","read":null,"pop":["bottom"],"push":[]}
+  ]
+}

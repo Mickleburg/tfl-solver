@@ -1,0 +1,10 @@
+{
+  "kind": "fa", "title": "Чётное число букв b", "states": ["even", "odd"],
+  "start": "even", "finals": ["even"],
+  "transitions": [
+    {"from":"even","to":"even","symbol":"a"},
+    {"from":"odd","to":"odd","symbol":"a"},
+    {"from":"even","to":"odd","symbol":"b"},
+    {"from":"odd","to":"even","symbol":"b"}
+  ]
+}
