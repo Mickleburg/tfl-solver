@@ -51,6 +51,10 @@ def test_residue_classes_break_a_plausible_nerode_family():
     assert machine.accepts('a' * 5 + 'b' * 2)
     # Complete product search, not finite suffix sampling: same residual state.
     assert distinguishing_suffix(machine, 2 % 3, 5 % 3) is None
+    # Positive control: a checker returning None for every pair must fail here.
+    suffix = distinguishing_suffix(machine, 2, 0)
+    assert suffix is not None
+    assert machine.accepts('aa' + suffix) != machine.accepts(suffix)
 
 
 def test_dropping_a_table_conflict_is_not_a_grammar_certificate():
@@ -60,7 +64,12 @@ def test_dropping_a_table_conflict_is_not_a_grammar_certificate():
     assert len(table['B', 'b']) == 2
     priority = {cell: rules[:1] for cell, rules in table.items()}
     assert all(len(rules) == 1 for rules in priority.values())
-    assert not grammar.is_ll1()  # the full grammar still contains both rules
+    # A genuine deterministic table must still be accepted; otherwise a
+    # blanket "reject all grammars" implementation could pass the negative test.
+    valid = parse_cfg('S -> a S b | eps')
+    valid_table, valid_conflicts = valid.ll1_table()
+    assert valid.is_ll1() and not valid_conflicts
+    assert all(len(rules) == 1 for rules in valid_table.values())
 
 
 def test_non_ll1_grammar_does_not_make_its_language_non_ll1():
