@@ -147,6 +147,18 @@ def check_github_document(markdown: str) -> list[str]:
     headings = re.findall(r"(?m)^## Задача[^\n]*", text)
     if not headings or any(not re.fullmatch(r"## Задача \d+[а-яА-Я]?\. \S.*", h) for h in headings):
         issues.append("github-task-heading")
+    return sorted(set(issues + check_github_syntax(markdown)))
+
+
+def check_github_syntax(markdown: str) -> list[str]:
+    """Source checks for both task answers and ordinary discussion comments.
+
+    GitHub Markdown runs before its math renderer: backslash-escaped
+    punctuation in plain dollar math can be consumed by Markdown.
+    This is not an actual MathJax or browser-rendering test.
+    """
+    text = _without_fences(markdown)
+    issues = []
     lines = text.splitlines()
     table_columns = None
     for number, line in enumerate(lines):
@@ -197,6 +209,26 @@ def check_github_document(markdown: str) -> list[str]:
                 issues.append("unclosed-math")
                 break
             body = line[i + opening:end]
+            if not code_math and re.search(r"\\[{}#_]", body):
+                issues.append("markdown-sensitive-math-use-backticks")
+            nesting = 0
+            pos = 0
+            while pos < len(body):
+                char = body[pos]
+                if char == "\\":
+                    pos += 2
+                    continue
+                if char == "#":
+                    issues.append("unescaped-math-hash")
+                if char == "{":
+                    nesting += 1
+                elif char == "}":
+                    nesting -= 1
+                    if nesting < 0:
+                        issues.append("unbalanced-math-braces")
+                pos += 1
+            if nesting:
+                issues.append("unbalanced-math-braces")
             if "|" in body and line.strip().startswith("|"):
                 issues.append("raw-pipe-in-math")
             if not body.strip():
@@ -221,10 +253,12 @@ def check_github_document(markdown: str) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
-    parser.add_argument("--github", action="store_true", help="strict GitHub Issue authoring profile")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--github", action="store_true", help="strict GitHub Issue task profile")
+    mode.add_argument("--github-text", action="store_true", help="GitHub source syntax for ordinary comments")
     args = parser.parse_args(argv)
     try:
-        checker = check_github_document if args.github else check_document
+        checker = check_github_syntax if args.github_text else check_github_document if args.github else check_document
         issues = checker(args.file.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError) as error:
         print(f"ERROR: {error}")
@@ -233,7 +267,10 @@ def main(argv: list[str] | None = None) -> int:
         # ASCII escaping keeps diagnostics usable on Windows terminals.
         print("FAIL: " + issue.encode("ascii", "backslashreplace").decode("ascii"))
     if not issues:
-        print("PASS: structure only; meaning, hint quality and language need review")
+        if args.github or args.github_text:
+            print("PASS: source syntax only; rendering and mathematical meaning need review")
+        else:
+            print("PASS: structure only; meaning, hint quality and language need review")
     return int(bool(issues))
 
 

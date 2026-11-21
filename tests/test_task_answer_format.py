@@ -9,7 +9,7 @@ from tfl.automata import DFA, NFA, counterexample, dfa_of
 from tfl.glushkov import glushkov
 from tfl.regex import parse
 from tfl.words import iter_words
-from tools.check_task_answer import check_document, check_task, check_github_document, main
+from tools.check_task_answer import check_document, check_task, check_github_document, check_github_syntax, main
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +41,25 @@ SAMPLE = """## Задача. Однозначность
 def test_examples_have_open_conditions_and_two_closed_sibling_spoilers():
     assert check_document(EXAMPLES.read_text(encoding="utf-8")) == []
     assert check_github_document(EXAMPLES.read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize('formula', [r'$\#$', r'$Y=(\#,\#,a)$', r'$C=\{x\mid x>0\}$'])
+def test_plain_dollar_math_cannot_lose_escaped_punctuation_to_markdown(formula):
+    assert 'markdown-sensitive-math-use-backticks' in check_github_syntax(formula)
+
+
+def test_protected_math_preserves_literal_braces_and_padding_symbol():
+    assert check_github_syntax(r'$`C=\{(x,y,z)\mid z=xy\}`$; $`Y=(\bot,\bot,a)`$.') == []
+    assert check_github_syntax(r'$`\#`$') == []
+    assert 'unescaped-math-hash' in check_github_syntax('$`Y=(#,#,a)`$')
+    assert 'unbalanced-math-braces' in check_github_syntax('$`x={y`$')
+
+
+def test_comment_cli_does_not_require_a_task_template(tmp_path, capsys):
+    comment = tmp_path / 'comment.md'
+    comment.write_text(r'Уточнение: $`Y=(\bot,\bot,a)`$.', encoding='utf-8')
+    assert main(['--github-text', str(comment)]) == 0
+    assert 'PASS' in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(('formula', 'issue'), [
