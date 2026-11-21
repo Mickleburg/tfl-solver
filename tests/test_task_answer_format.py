@@ -43,7 +43,10 @@ def test_examples_have_open_conditions_and_two_closed_sibling_spoilers():
     assert check_github_document(EXAMPLES.read_text(encoding="utf-8")) == []
 
 
-@pytest.mark.parametrize('formula', [r'$\#$', r'$Y=(\#,\#,a)$', r'$C=\{x\mid x>0\}$'])
+@pytest.mark.parametrize('formula', [
+    r'$\#$', r'$Y=(\#,\#,a)$', r'$C=\{x\mid x>0\}$',
+    r'$a^*b^*c^*d^*$', r'$R=\Sigma^*\setminus a^*b^*c^*$',
+])
 def test_plain_dollar_math_cannot_lose_escaped_punctuation_to_markdown(formula):
     assert 'markdown-sensitive-math-use-backticks' in check_github_syntax(formula)
 
@@ -53,6 +56,8 @@ def test_protected_math_preserves_literal_braces_and_padding_symbol():
     assert check_github_syntax(r'$`\#`$') == []
     assert 'unescaped-math-hash' in check_github_syntax('$`Y=(#,#,a)`$')
     assert 'unbalanced-math-braces' in check_github_syntax('$`x={y`$')
+    assert check_github_syntax(r'$`a^*b^*c^*d^*`$') == []
+    assert check_github_syntax(r'$`R=\Sigma^*\setminus a^*b^*c^*`$') == []
 
 
 def test_comment_cli_does_not_require_a_task_template(tmp_path, capsys):

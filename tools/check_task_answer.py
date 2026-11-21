@@ -209,7 +209,9 @@ def check_github_syntax(markdown: str) -> list[str]:
                 issues.append("unclosed-math")
                 break
             body = line[i + opening:end]
-            if not code_math and re.search(r"\\[{}#_]", body):
+            # Markdown can consume escapes or pair asterisks as emphasis before
+            # GitHub's math renderer receives ordinary $...$ source.
+            if not code_math and re.search(r"\\[{}#_]|\*", body):
                 issues.append("markdown-sensitive-math-use-backticks")
             nesting = 0
             pos = 0
