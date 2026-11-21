@@ -164,7 +164,11 @@ def to_dot(diagram: Diagram, *, rankdir: str = "LR", label_width: int = 42) -> s
 
 
 def render(dot_source: str, output: Path, *, dot: str = "dot", timeout: float = 30) -> str:
-    """Render PNG/SVG or save DOT. Return renderer warnings for visual review."""
+    """Render trusted, code-made DOT; return warnings for visual review.
+
+    For model/user input use from_document -> to_dot, not arbitrary DOT text:
+    Graphviz HTML labels can reference external image files.
+    """
     output = Path(output)
     fmt = output.suffix.lower().lstrip(".")
     if fmt == "dot":
