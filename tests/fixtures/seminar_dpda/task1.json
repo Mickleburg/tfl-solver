@@ -1,0 +1,226 @@
+{
+  "kind": "pda",
+  "title": "Задача 1: ДМП-автомат без ε-переходов",
+  "states": [
+    "a",
+    "b",
+    "b0",
+    "c",
+    "d",
+    "ok",
+    "s"
+  ],
+  "start": "s",
+  "start_stack": [
+    "Z"
+  ],
+  "accept_by": "state",
+  "finals": [
+    "b0",
+    "d",
+    "ok",
+    "s"
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "to": "a",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "X",
+        "Z"
+      ]
+    },
+    {
+      "from": "s",
+      "to": "b0",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "s",
+      "to": "d",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "b0",
+      "to": "b0",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "b0",
+      "to": "d",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "d",
+      "to": "d",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A",
+        "A"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "b",
+      "to": "b",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "c",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "b",
+      "to": "c",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "c",
+      "to": "c",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "a",
+      "to": "a",
+      "read": "a",
+      "pop": [
+        "X"
+      ],
+      "push": [
+        "A",
+        "X"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "read": "b",
+      "pop": [
+        "X"
+      ],
+      "push": [
+        "X"
+      ]
+    },
+    {
+      "from": "b",
+      "to": "b",
+      "read": "b",
+      "pop": [
+        "X"
+      ],
+      "push": [
+        "X"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "ok",
+      "read": "c",
+      "pop": [
+        "X"
+      ],
+      "push": []
+    },
+    {
+      "from": "b",
+      "to": "ok",
+      "read": "c",
+      "pop": [
+        "X"
+      ],
+      "push": []
+    },
+    {
+      "from": "c",
+      "to": "ok",
+      "read": "c",
+      "pop": [
+        "X"
+      ],
+      "push": []
+    },
+    {
+      "from": "ok",
+      "to": "d",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    }
+  ]
+}

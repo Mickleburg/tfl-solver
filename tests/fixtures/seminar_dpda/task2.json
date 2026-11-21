@@ -1,0 +1,315 @@
+{
+  "kind": "pda",
+  "title": "Задача 2: ДМП-автомат без ε-переходов",
+  "states": [
+    "A",
+    "AB",
+    "ABB",
+    "B",
+    "F",
+    "N",
+    "R0",
+    "R1",
+    "R2",
+    "p1",
+    "p2",
+    "q",
+    "s"
+  ],
+  "start": "s",
+  "start_stack": [
+    "Z"
+  ],
+  "accept_by": "state",
+  "finals": [
+    "F"
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "to": "p1",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "p1",
+      "to": "p2",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "p2",
+      "to": "q",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "W0",
+        "Z"
+      ]
+    },
+    {
+      "from": "q",
+      "to": "A",
+      "read": "a",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "A",
+      "to": "AB",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "AB",
+      "to": "ABB",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "ABB",
+      "to": "A",
+      "read": "a",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W",
+        "W0"
+      ]
+    },
+    {
+      "from": "ABB",
+      "to": "R2",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "A",
+      "to": "N",
+      "read": "a",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "N",
+        "N",
+        "W0"
+      ]
+    },
+    {
+      "from": "B",
+      "to": "R1",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "R0",
+      "to": "R1",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "R1",
+      "to": "R2",
+      "read": "b",
+      "pop": [
+        "W0"
+      ],
+      "push": [
+        "W0"
+      ]
+    },
+    {
+      "from": "q",
+      "to": "A",
+      "read": "a",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "A",
+      "to": "AB",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "AB",
+      "to": "ABB",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "ABB",
+      "to": "A",
+      "read": "a",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W",
+        "W"
+      ]
+    },
+    {
+      "from": "ABB",
+      "to": "R2",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "A",
+      "to": "N",
+      "read": "a",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "N",
+        "N",
+        "W"
+      ]
+    },
+    {
+      "from": "B",
+      "to": "R1",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "R0",
+      "to": "R1",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "R1",
+      "to": "R2",
+      "read": "b",
+      "pop": [
+        "W"
+      ],
+      "push": [
+        "W"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "N",
+      "read": "a",
+      "pop": [
+        "N"
+      ],
+      "push": [
+        "N",
+        "N"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "B",
+      "read": "b",
+      "pop": [
+        "N"
+      ],
+      "push": []
+    },
+    {
+      "from": "B",
+      "to": "B",
+      "read": "b",
+      "pop": [
+        "N"
+      ],
+      "push": []
+    },
+    {
+      "from": "R2",
+      "to": "R0",
+      "read": "a",
+      "pop": [
+        "W"
+      ],
+      "push": []
+    },
+    {
+      "from": "R2",
+      "to": "F",
+      "read": "a",
+      "pop": [
+        "W0"
+      ],
+      "push": []
+    }
+  ]
+}
