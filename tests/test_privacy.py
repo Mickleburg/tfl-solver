@@ -19,6 +19,7 @@ def _public_text_files():
         "build",
         "dist",
         "references",
+        "local",
         "venv",
     }
     for path in ROOT.rglob("*"):
@@ -33,6 +34,12 @@ def _public_text_files():
         if relative.parts[:2] == ("corpus", "txt"):
             continue
         yield path
+
+
+def test_private_working_directory_is_not_scanned_as_public_corpus():
+    files = list(_public_text_files())
+    assert ROOT / "docs" / "PROJECT-STATE.md" in files
+    assert all(path.relative_to(ROOT).parts[0] != "local" for path in files)
 
 
 def test_private_source_markers_do_not_return_to_public_tree():
