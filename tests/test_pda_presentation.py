@@ -43,6 +43,20 @@ def test_file_order_does_not_change_table_or_bfs_names():
     assert transition_table(canonical(original)) == transition_table(canonical(other))
 
 
+def test_lexical_top_order_uses_displayed_names_with_two_digit_indices():
+    data = universal_document()
+    symbols = [f'symbol{i:02}' for i in range(11)] + ['Z']
+    data['transitions'] = [dict(**{'from': 's', 'to': 'f'}, read='a',
+                                 pop=[top], push=[top]) for top in symbols]
+    view = canonical(data)
+    tops = [view.stack[row.pop[0]] for row in view.rows]
+    assert tops == sorted(tops, key=lambda top: (top == 'Z₀', top))
+    assert tops[:3] == ['A₁', 'A₁₀', 'A₁₁']
+    assert tops[-1] == 'Z₀'
+    data['transitions'].reverse()
+    assert transition_table(canonical(data)) == transition_table(view)
+
+
 def test_table_headers_and_bijective_disjoint_alphabets():
     assert HEADERS == ('Состояние', 'Входной сигнал', 'Вершина стека',
                        'Новое состояние', 'Обновление стека')

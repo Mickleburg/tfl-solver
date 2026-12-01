@@ -90,8 +90,6 @@ def canonical(data: dict, *, bottom: str | None = None) -> Presentation:
     unreachable = tuple(sorted(set(data['states']) - seen))
     order.extend(unreachable)
     positions = {state: i for i,state in enumerate(order)}
-    rows = tuple(sorted(rows, key=lambda r: (positions[r.source], signal(r.read),
-                        chain(r.pop), positions[r.target], chain(r.push))))
     # Keep the presentation alphabets disjoint, even for unusual input signals.
     used = {r.read for r in rows if r.read}
     state_names = {}
@@ -114,6 +112,12 @@ def canonical(data: dict, *, bottom: str | None = None) -> Presentation:
         if 'Z₀' in used:
             raise ValueError('Input signal Z₀ conflicts with course bottom notation')
         stack_names[bottom] = 'Z₀'
+    # Sort the symbols the reader sees, not the pre-renaming identifiers.
+    # In lexical order A₁₀ precedes A₂, unlike numeric index order.
+    def displayed_chain(value):
+        return tuple((s == bottom, stack_names[s]) for s in value)
+    rows = tuple(sorted(rows, key=lambda r: (positions[r.source], signal(r.read),
+                        displayed_chain(r.pop), positions[r.target], displayed_chain(r.push))))
     return Presentation(rows, state_names, stack_names, bottom,
                         tuple(data['start_stack']), tuple(data.get('finals', [])),
                         data['accept_by'], data.get('title', ''), unreachable)
