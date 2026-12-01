@@ -43,6 +43,12 @@ def test_the_empty_word_has_several_spellings():
         assert parse_presentation(f"группа: a\naa = {token}").relations == (("aa", ""),)
 
 
+def test_markdown_preserves_empty_word_on_either_side():
+    value = Presentation('a', (('', 'a'), ('a', ''))).markdown()
+    assert r'\varepsilon = a' in value
+    assert r'a = \varepsilon' in value
+
+
 def test_generators_are_inferred_when_the_header_is_absent():
     assert parse_presentation("ab = ba").generators == "ab"
 

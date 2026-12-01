@@ -129,8 +129,9 @@ class Presentation:
         return f"⟨{', '.join(self.generators)} | {body}⟩_{'gr' if self.kind == GROUP else 'sg'}"
 
     def markdown(self) -> str:
+        empty_word = r"\varepsilon"
         body = ",\\; ".join(
-            f"{left or '\\varepsilon'} = {right or '\\varepsilon'}"
+            f"{left or empty_word} = {right or empty_word}"
             for left, right in self.relations
         )
         mark = "gr" if self.kind == GROUP else "sg"
