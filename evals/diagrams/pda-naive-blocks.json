@@ -1,0 +1,22 @@
+{
+  "kind": "pda",
+  "title": "Прямое построение МПА",
+  "states": ["s", "b", "c", "d"],
+  "start": "s",
+  "start_stack": ["Z"],
+  "accept_by": "state",
+  "finals": ["d"],
+  "transitions": [
+    {"from":"s","to":"s","read":"a","pop":["Z"],"push":["A","Z"]},
+    {"from":"s","to":"s","read":"a","pop":["A"],"push":["A","A"]},
+    {"from":"s","to":"b","read":null,"pop":["Z"],"push":["Z"]},
+    {"from":"s","to":"b","read":null,"pop":["A"],"push":["A"]},
+    {"from":"b","to":"b","read":"b","pop":["Z"],"push":["Z"]},
+    {"from":"b","to":"b","read":"b","pop":["A"],"push":["A"]},
+    {"from":"b","to":"c","read":null,"pop":["Z"],"push":["Z"]},
+    {"from":"b","to":"c","read":null,"pop":["A"],"push":["A"]},
+    {"from":"c","to":"c","read":"c","pop":["A"],"push":[]},
+    {"from":"c","to":"d","read":null,"pop":["Z"],"push":["Z"]},
+    {"from":"d","to":"d","read":"d","pop":["Z"],"push":["Z"]}
+  ]
+}

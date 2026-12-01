@@ -136,15 +136,19 @@ def _label(text: str, width: int) -> str:
     return "<" + '<BR ALIGN="LEFT"/>'.join(escape(row, quote=True) for row in rows) + ">"
 
 
-def to_dot(diagram: Diagram, *, rankdir: str = "LR", label_width: int = 42) -> str:
+def to_dot(diagram: Diagram, *, rankdir: str = "LR", label_width: int = 42,
+           font: str = "Arial") -> str:
     if rankdir not in {"LR", "TB"} or label_width < 12:
         raise ValueError("use rankdir LR/TB and label_width >= 12")
+    if not isinstance(font, str) or not font:
+        raise ValueError("font must be a nonempty name")
+    font_name = json.dumps(font, ensure_ascii=False)
     names = {s: f"n{i}" for i, s in enumerate(diagram.states)}
     lines = ["digraph diagram {", f"  rankdir={rankdir};",
              '  graph [bgcolor="white", pad="0.3", nodesep="0.65", ranksep="1.0",',
-             '         splines=true, concentrate=false, dpi=160, fontname="Arial", fontsize=13];',
-             '  node [fontname="Arial", fontsize=13, margin="0.12", color="#263238"];',
-             '  edge [fontname="Arial", fontsize=11, color="#37474f", arrowsize=0.8];']
+             f'         splines=true, concentrate=false, dpi=160, fontname={font_name}, fontsize=13];',
+             f'  node [fontname={font_name}, fontsize=13, margin="0.12", color="#263238"];',
+             f'  edge [fontname={font_name}, fontsize=11, color="#37474f", arrowsize=0.8];']
     if diagram.title:
         lines.append(f"  label={_label(diagram.title, 90)}; labelloc=t;")
     for state, name in names.items():
