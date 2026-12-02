@@ -1,6 +1,8 @@
 """Independent split oracle, CFG, and finite checks of a general Yu proof."""
 from functools import lru_cache
 from itertools import product
+import json
+from pathlib import Path
 import re
 
 import pytest
@@ -10,6 +12,7 @@ from tfl.lang import Language
 from tfl.parse import cyk
 from tfl.pump import defeats_dcfl
 from tfl.words import iter_words
+from tfl.pda import PDA, Transition
 
 
 GRAMMAR = '''S -> B a T b B | C a H a C
@@ -33,6 +36,20 @@ def complement_slice(word):
         return False
     i, j = len(match[1]), len(match[2])
     return i <= j+1 if match[3] is None else i+j <= len(match[3])+1
+
+
+def test_presented_pda_matches_the_independent_split_oracle():
+    path = Path(__file__).parent/'fixtures/seminar_dpda/outer-counts.json'
+    raw = json.loads(path.read_text(encoding='utf-8'))
+    machine = PDA(start=raw['start'], start_stack=tuple(raw['start_stack']),
+        accepting=frozenset(raw['finals']), accept_by='state', transitions=tuple(
+            Transition(t['from'], t['read'] or '', tuple(t['pop']), tuple(t['push']), t['to'])
+            for t in raw['transitions']))
+    assert not machine.is_deterministic()
+    for word in iter_words('ab', 10):
+        assert machine.accepts(word).value == split_oracle(word), word
+    for word in ['babbb', 'aaaba', 'a'*20+'abb'+'a'*20, 'a'*20+'abb'+'a'*21]:
+        assert machine.accepts(word).value == split_oracle(word), word
 
 
 def test_grammar_and_complement_match_independent_split_oracle():

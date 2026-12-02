@@ -96,6 +96,22 @@ def test_position_mismatch_at_either_end_and_with_empty_suffixes():
         assert not cyk(grammar, word, cnf=cnf), word
 
 
+def test_explicit_grammar_for_unequal_neighbouring_counts():
+    grammar = parse_cfg('''S -> P C | Q C | A R | A T
+P -> a P b | B
+Q -> a Q b | D
+R -> b R c | E
+T -> b T c | B
+A -> a A | eps
+B -> b B | b
+C -> c C | eps
+D -> a D | a
+E -> c E | c''')
+    cnf = grammar.chomsky_normal_form()
+    for word in iter_words('abc', 7):
+        assert cyk(grammar, word, cnf=cnf) == unequal_block_counts(word), word
+
+
 def test_closure_analogs_are_retrieved_without_rewriting_false_hits():
     index = load_seminar_index()
     cases = (

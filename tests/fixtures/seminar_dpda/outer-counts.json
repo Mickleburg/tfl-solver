@@ -1,0 +1,298 @@
+{
+  "kind": "pda",
+  "title": "МПА для равных внешних счётчиков",
+  "states": [
+    "s",
+    "u",
+    "v0",
+    "v",
+    "z0",
+    "z",
+    "final"
+  ],
+  "start": "s",
+  "start_stack": [
+    "Z"
+  ],
+  "stack_bottom": "Z",
+  "accept_by": "state",
+  "finals": [
+    "final"
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "to": "u",
+      "push": [
+        "A",
+        "Z"
+      ]
+    },
+    {
+      "from": "s",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "u",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "u",
+      "push": [
+        "A",
+        "A"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "u",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "v0",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "v0",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "v",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "v",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "v0",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "v",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "v",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "z0",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "z0",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "z",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "z",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "to": "z",
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "to": "u",
+      "push": [
+        "A",
+        "Z"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "u",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "u",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "to": "v0",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "v0",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "to": "v",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "to": "v",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "v0",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "v",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "v",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "v",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "z0",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "z0",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "z",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "z",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "to": "z",
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "z0",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "z",
+      "push": []
+    },
+    {
+      "from": "z",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "to": "z",
+      "push": []
+    },
+    {
+      "from": "z",
+      "read": null,
+      "pop": [
+        "Z"
+      ],
+      "to": "final",
+      "push": [
+        "Z"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "pda",
+  "title": "МПА для языка с обращёнными крайними словами",
+  "states": ["s", "push", "mid0", "mid", "pop", "final"],
+  "start": "s",
+  "start_stack": ["Z"],
+  "stack_bottom": "Z",
+  "accept_by": "state",
+  "finals": ["final"],
+  "transitions": [
+    {"from":"s", "read":"a", "pop":["Z"], "to":"push", "push":["A","Z"]},
+    {"from":"s", "read":"b", "pop":["Z"], "to":"push", "push":["B","Z"]},
+    {"from":"push", "read":"a", "pop":["A"], "to":"push", "push":["A","A"]},
+    {"from":"push", "read":"a", "pop":["B"], "to":"push", "push":["A","B"]},
+    {"from":"push", "read":"b", "pop":["A"], "to":"push", "push":["B","A"]},
+    {"from":"push", "read":"b", "pop":["B"], "to":"push", "push":["B","B"]},
+    {"from":"push", "read":"a", "pop":["A"], "to":"mid0", "push":["A"]},
+    {"from":"push", "read":"a", "pop":["B"], "to":"mid0", "push":["B"]},
+    {"from":"mid0", "read":"a", "pop":["A"], "to":"mid", "push":["A"]},
+    {"from":"mid0", "read":"a", "pop":["B"], "to":"mid", "push":["B"]},
+    {"from":"mid0", "read":"b", "pop":["A"], "to":"mid", "push":["A"]},
+    {"from":"mid0", "read":"b", "pop":["B"], "to":"mid", "push":["B"]},
+    {"from":"mid", "read":"a", "pop":["A"], "to":"mid", "push":["A"]},
+    {"from":"mid", "read":"a", "pop":["B"], "to":"mid", "push":["B"]},
+    {"from":"mid", "read":"b", "pop":["A"], "to":"mid", "push":["A"]},
+    {"from":"mid", "read":"b", "pop":["B"], "to":"mid", "push":["B"]},
+    {"from":"mid", "read":"b", "pop":["A"], "to":"pop", "push":["A"]},
+    {"from":"mid", "read":"b", "pop":["B"], "to":"pop", "push":["B"]},
+    {"from":"pop", "read":"a", "pop":["A"], "to":"pop", "push":[]},
+    {"from":"pop", "read":"b", "pop":["B"], "to":"pop", "push":[]},
+    {"from":"pop", "read":null, "pop":["Z"], "to":"final", "push":["Z"]}
+  ]
+}
