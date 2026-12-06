@@ -1,0 +1,16 @@
+{
+  "kind": "pda",
+  "states": ["push", "pop", "final"],
+  "start": "push",
+  "start_stack": ["Z"],
+  "accept_by": "state",
+  "finals": ["final"],
+  "transitions": [
+    {"from": "push", "read": "0", "pop": ["A"], "push": ["A", "A"], "to": "push"},
+    {"from": "push", "read": "0", "pop": ["Z"], "push": ["A", "Z"], "to": "push"},
+    {"from": "push", "read": "#", "pop": ["A"], "push": ["A"], "to": "pop"},
+    {"from": "push", "read": "#", "pop": ["Z"], "push": ["Z"], "to": "pop"},
+    {"from": "pop", "read": "1", "pop": ["A"], "push": [], "to": "pop"},
+    {"from": "pop", "read": null, "pop": ["Z"], "push": ["Z"], "to": "final"}
+  ]
+}
