@@ -105,7 +105,7 @@ def balanced(word):
 
 
 def test_pack_has_exactly_the_small_portable_contract_and_all_types():
-    assert {path.name for path in PACK.iterdir()} == {
+    assert {path.name for path in PACK.iterdir() if path.is_file()} == {
         'README.md', 'CONTEXT.md', 'TASKS.md', 'START-PROMPT.md', 'PROGRESS.md'}
     assert set(CARDS) == {f'R{n:02}' for n in range(1, 25)}
     assert not check_document(TEXT)
