@@ -65,6 +65,14 @@ def test_attribute_grammar_is_recognized():
     assert "атрибутная грамматика" in names(find_features(ATTRIBUTE))
 
 
+def test_attribute_grammar_construction_without_given_rules():
+    text = ('Построить атрибутную грамматику чётных палиндромов '
+            'с равным числом букв a и b, пустое слово допускается.')
+    assert 'атрибутная грамматика' in names(find_features(text))
+    assert 'построить атрибутную грамматику' in names(find_asks(text))
+    assert classify(text, limit=1)[0].code == 'RK2-C'
+
+
 def test_srs_and_basis_are_recognized():
     found = names(find_features(SRS_BASIS))
     assert "правила SRS" in found and "базис" in found
