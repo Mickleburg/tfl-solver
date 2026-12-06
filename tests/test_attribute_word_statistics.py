@@ -29,16 +29,20 @@ def max_run(word,letter):
     return max((len(run) for run in re.findall(letter+'+',word)),default=0)
 
 
-def test_synthesized_word_statistics_and_root_filter():
-    grammar=parse_attr_grammar(RUN_GRAMMAR)
+@pytest.mark.parametrize('comparison', ['<=', '>='])
+def test_synthesized_word_statistics_and_root_filter(comparison):
+    grammar=parse_attr_grammar(RUN_GRAMMAR.replace('<=', comparison))
     base=parse_cfg('S -> b S S | a S a | a')
     cnf=base.chomsky_normal_form()
     for word in iter_words('ab',7):
-        expected=cyk(base,word,cnf) and 2*max_run(word,'b')<=word.count('a')
+        left, right = 2*max_run(word,'b'), word.count('a')
+        condition = left <= right if comparison == '<=' else left >= right
+        expected=cyk(base,word,cnf) and condition
         assert grammar.accepts(word).value == expected,word
     assert grammar.accepts('baa').value is True
     assert cyk(base,'bbaaa',cnf)
-    assert grammar.accepts('bbaaa').value is False
+    assert grammar.accepts('bbaaa').value is (comparison == '>=')
+    assert grammar.accepts('a').value is (comparison == '<=')
     assert grammar.accepts('bbbaaaaaa').value is True
 
 
