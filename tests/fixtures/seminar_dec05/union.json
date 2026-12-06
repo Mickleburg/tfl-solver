@@ -1,0 +1,230 @@
+{
+  "kind": "pda",
+  "states": [
+    "start",
+    "ab_a",
+    "ab_b",
+    "ab_c",
+    "bc_a",
+    "bc_b",
+    "bc_c",
+    "accept"
+  ],
+  "start": "start",
+  "start_stack": [
+    "Z"
+  ],
+  "stack_bottom": "Z",
+  "accept_by": "state",
+  "finals": [
+    "accept"
+  ],
+  "transitions": [
+    {
+      "from": "start",
+      "to": "ab_a",
+      "read": null,
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "start",
+      "to": "bc_a",
+      "read": null,
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_a",
+      "to": "ab_a",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A",
+        "A"
+      ]
+    },
+    {
+      "from": "ab_a",
+      "to": "ab_a",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "A",
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_a",
+      "to": "ab_b",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "ab_b",
+      "to": "ab_b",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "ab_a",
+      "to": "ab_c",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_a",
+      "to": "accept",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_b",
+      "to": "ab_c",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_b",
+      "to": "accept",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_c",
+      "to": "ab_c",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "ab_c",
+      "to": "accept",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "bc_a",
+      "to": "bc_a",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "bc_a",
+      "to": "bc_b",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "B",
+        "Z"
+      ]
+    },
+    {
+      "from": "bc_a",
+      "to": "accept",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "bc_b",
+      "to": "bc_b",
+      "read": "b",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B",
+        "B"
+      ]
+    },
+    {
+      "from": "bc_b",
+      "to": "bc_c",
+      "read": "c",
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "bc_c",
+      "to": "bc_c",
+      "read": "c",
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "bc_c",
+      "to": "accept",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    }
+  ],
+  "title": "Выбор проверяемого равенства показателей"
+}

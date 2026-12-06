@@ -1,0 +1,36 @@
+digraph diagram {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.3", nodesep="0.65", ranksep="1.0",
+         splines=true, concentrate=false, dpi=160, fontname="Cambria Math", fontsize=13];
+  node [fontname="Cambria Math", fontsize=13, margin="0.12", color="#263238"];
+  edge [fontname="Cambria Math", fontsize=11, color="#37474f", arrowsize=0.8];
+  label=<Выбор проверяемого равенства показателей<BR ALIGN="LEFT"/>допуск по конечному состоянию; начальный стек: Z₀; вершина стека слева>; labelloc=t;
+  n0 [shape=circle, label=<q₀>];
+  n1 [shape=circle, label=<q₁>];
+  n2 [shape=circle, label=<q₂>];
+  n3 [shape=circle, label=<q₃>];
+  n4 [shape=circle, label=<q₄>];
+  n5 [shape=doublecircle, label=<q₅>];
+  n6 [shape=circle, label=<q₆>];
+  n7 [shape=circle, label=<q₇>];
+  entry [shape=point, label="", width=0.08];
+  entry -> n0;
+  n0 -> n1 [label=<ε, Z₀/Z₀>];
+  n0 -> n2 [label=<ε, Z₀/Z₀>];
+  n1 -> n1 [label=<a, A₁/A₁ A₁<BR ALIGN="LEFT"/>a, Z₀/A₁ Z₀>];
+  n1 -> n3 [label=<b, A₁/ε>];
+  n1 -> n4 [label=<c, Z₀/Z₀>];
+  n1 -> n5 [label=<d, Z₀/Z₀>];
+  n2 -> n2 [label=<a, Z₀/Z₀>];
+  n2 -> n5 [label=<d, Z₀/Z₀>];
+  n2 -> n6 [label=<b, Z₀/A₂ Z₀>];
+  n3 -> n3 [label=<b, A₁/ε>];
+  n3 -> n4 [label=<c, Z₀/Z₀>];
+  n3 -> n5 [label=<d, Z₀/Z₀>];
+  n4 -> n4 [label=<c, Z₀/Z₀>];
+  n4 -> n5 [label=<d, Z₀/Z₀>];
+  n6 -> n6 [label=<b, A₂/A₂ A₂>];
+  n6 -> n7 [label=<c, A₂/ε>];
+  n7 -> n5 [label=<d, Z₀/Z₀>];
+  n7 -> n7 [label=<c, A₂/ε>];
+}

@@ -1,0 +1,228 @@
+{
+  "kind": "pda",
+  "states": [
+    "run",
+    "mirror",
+    "outer",
+    "accept"
+  ],
+  "start": "run",
+  "start_stack": [
+    "Z"
+  ],
+  "stack_bottom": "Z",
+  "accept_by": "state",
+  "finals": [
+    "accept"
+  ],
+  "transitions": [
+    {
+      "from": "run",
+      "to": "run",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A",
+        "A"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "a",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "A",
+        "Z"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "a",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "C",
+        "B"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "a",
+      "pop": [
+        "C"
+      ],
+      "push": [
+        "C",
+        "C"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "mirror",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "b",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B",
+        "B"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "mirror",
+      "read": "c",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "b",
+      "pop": [
+        "C"
+      ],
+      "push": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "mirror",
+      "read": "c",
+      "pop": [
+        "C"
+      ],
+      "push": [
+        "C"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "run",
+      "read": "b",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "B",
+        "Z"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "mirror",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "mirror",
+      "to": "mirror",
+      "read": "a",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "mirror",
+      "to": "mirror",
+      "read": "a",
+      "pop": [
+        "C"
+      ],
+      "push": []
+    },
+    {
+      "from": "mirror",
+      "to": "mirror",
+      "read": "b",
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "mirror",
+      "to": "outer",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "outer",
+      "to": "outer",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "mirror",
+      "to": "accept",
+      "read": null,
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "outer",
+      "to": "accept",
+      "read": null,
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    }
+  ],
+  "title": "Внешние пары a…b и зеркальная середина"
+}
