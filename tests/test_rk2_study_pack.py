@@ -222,8 +222,11 @@ def test_indirect_left_recursion_eliminated_without_language_change():
 
 
 def test_rewriting_reaches_exactly_the_claimed_small_terminal_words():
-    rules = [('S', 'aSBC'), ('S', 'aBC'), ('CB', 'BC'),
-             ('aB', 'ab'), ('bB', 'bb'), ('bC', 'bc'), ('cC', 'cc')]
+    rules = []
+    for line in blocks(14)[0].splitlines():
+        left, rights = line.split('→')
+        rules.extend((left.replace(' ', ''), right.replace(' ', ''))
+                     for right in rights.split('|'))
     pending, seen, terminal = deque(['S']), {'S'}, set()
     while pending:
         word = pending.popleft()
@@ -264,6 +267,11 @@ def test_maximum_run_attributes_including_join_boundary():
 
 @pytest.mark.parametrize('p', [1, 2, 3])
 def test_negative_witnesses_against_all_small_pumping_splits(p):
+    triple = from_predicate(lambda w: bool(re.fullmatch(r'a*b*c*', w))
+                            and w.count('a') == w.count('b') == w.count('c'), 'abc')
+    assert defeats_cf(triple, 'a' * p + 'b' * p + 'c' * p, p, powers=(2,)).value is True
+    copied = from_predicate(lambda w: len(w) % 2 == 0 and w[:len(w) // 2] == w[len(w) // 2:], 'ab')
+    assert defeats_cf(copied, ('a' * p + 'b' * (2 * p)) * 2, p, powers=(2,)).value is True
     quadratic = from_predicate(
         lambda w: bool(re.fullmatch(r'a+b+', w)) and w.count('b') == w.count('a') ** 2, 'ab')
     assert defeats_cf(quadratic, 'a' * p + 'b' * (p * p), p, powers=(0, 2)).value is True
