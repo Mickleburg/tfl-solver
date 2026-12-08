@@ -16,7 +16,7 @@ from tfl.cfg import parse_cfg
 from tfl.lang import from_predicate
 from tfl.parse import cyk
 from tfl.pda import PDA, Transition
-from tfl.pump import defeats_cf, defeats_dcfl
+from tfl.pump import defeats_cf
 from tfl.words import iter_words
 from tools.check_task_answer import check_document, check_github_syntax
 
@@ -91,8 +91,8 @@ def unequal(word):
 
 
 def alternative_equal(word):
-    match = re.fullmatch(r'(a*)(b*)(c*)d', word)
-    return bool(match) and (len(match[1]) == len(match[2]) or len(match[2]) == len(match[3]))
+    match = re.fullmatch(r'(a*)(b*)(c*)(d*)', word)
+    return bool(match) and (len(match[1]) == len(match[4]) or len(match[2]) == len(match[3]))
 
 
 def balanced(word):
@@ -132,6 +132,7 @@ def test_pack_has_exactly_the_small_portable_contract_and_all_types():
     (4, 'ab', 8, lambda w: bool(re.fullmatch(r'a*b*', w)) and 2 * w.count('a') == w.count('b'), False),
     (16, 'abcd', 6, lambda w: bool(re.fullmatch(r'a*b*c*d*', w)) and w.count('a') == w.count('c'), True),
     (18, 'abc', 7, mirror, True),
+    (19, 'abcd', 6, alternative_equal, True),
     (20, '()x', 7, balanced, True),
 ])
 def test_printed_pda_tables(number, alphabet, length, predicate, deterministic):
@@ -275,10 +276,6 @@ def test_negative_witnesses_against_all_small_pumping_splits(p):
     quadratic = from_predicate(
         lambda w: bool(re.fullmatch(r'a+b+', w)) and w.count('b') == w.count('a') ** 2, 'ab')
     assert defeats_cf(quadratic, 'a' * p + 'b' * (p * p), p, powers=(0, 2)).value is True
-    n = 2 * p + 3
-    language = from_predicate(alternative_equal, 'abcd')
-    assert defeats_dcfl(language, 'a' * n + 'b' * (n - 2), 'bbd',
-                        'b' + 'c' * (n - 1) + 'd', p, powers=(2,)).value is True
 
 
 def test_regular_intersection_key_against_general_product_construction():
