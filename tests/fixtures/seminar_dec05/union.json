@@ -1,50 +1,37 @@
 {
   "kind": "pda",
   "states": [
-    "start",
-    "ab_a",
-    "ab_b",
-    "ab_c",
-    "bc_a",
-    "bc_b",
-    "bc_c",
-    "accept"
+    "a",
+    "b0",
+    "b1",
+    "c0",
+    "c1",
+    "equal",
+    "extra0",
+    "extra1",
+    "clear",
+    "dplus",
+    "dzero",
+    "good"
   ],
-  "start": "start",
+  "start": "a",
   "start_stack": [
     "Z"
   ],
-  "stack_bottom": "Z",
-  "accept_by": "state",
   "finals": [
-    "accept"
+    "a",
+    "b0",
+    "c0",
+    "equal",
+    "extra0",
+    "dzero",
+    "good"
   ],
+  "accept_by": "state",
   "transitions": [
     {
-      "from": "start",
-      "to": "ab_a",
-      "read": null,
-      "pop": [
-        "Z"
-      ],
-      "push": [
-        "Z"
-      ]
-    },
-    {
-      "from": "start",
-      "to": "bc_a",
-      "read": null,
-      "pop": [
-        "Z"
-      ],
-      "push": [
-        "Z"
-      ]
-    },
-    {
-      "from": "ab_a",
-      "to": "ab_a",
+      "from": "a",
+      "to": "a",
       "read": "a",
       "pop": [
         "A"
@@ -55,127 +42,189 @@
       ]
     },
     {
-      "from": "ab_a",
-      "to": "ab_a",
+      "from": "a",
+      "to": "b1",
+      "read": "b",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "Y",
+        "A"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "extra1",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "good",
+      "read": "d",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "equal",
+      "to": "extra1",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "equal",
+      "to": "good",
+      "read": "d",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "good",
+      "to": "good",
+      "read": "d",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "a",
       "read": "a",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
         "A",
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "ab_a",
-      "to": "ab_b",
+      "from": "a",
+      "to": "b1",
       "read": "b",
       "pop": [
-        "A"
+        "X"
       ],
-      "push": []
+      "push": [
+        "Y",
+        "X"
+      ]
     },
     {
-      "from": "ab_b",
-      "to": "ab_b",
-      "read": "b",
-      "pop": [
-        "A"
-      ],
-      "push": []
-    },
-    {
-      "from": "ab_a",
-      "to": "ab_c",
+      "from": "a",
+      "to": "extra1",
       "read": "c",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "ab_a",
-      "to": "accept",
+      "from": "a",
+      "to": "good",
       "read": "d",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "ab_b",
-      "to": "ab_c",
+      "from": "equal",
+      "to": "extra1",
       "read": "c",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "ab_b",
-      "to": "accept",
+      "from": "equal",
+      "to": "good",
       "read": "d",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "ab_c",
-      "to": "ab_c",
-      "read": "c",
-      "pop": [
-        "Z"
-      ],
-      "push": [
-        "Z"
-      ]
-    },
-    {
-      "from": "ab_c",
-      "to": "accept",
+      "from": "good",
+      "to": "good",
       "read": "d",
       "pop": [
-        "Z"
+        "X"
       ],
       "push": [
-        "Z"
+        "X"
       ]
     },
     {
-      "from": "bc_a",
-      "to": "bc_a",
+      "from": "a",
+      "to": "a",
       "read": "a",
       "pop": [
         "Z"
       ],
       "push": [
+        "X",
         "Z"
       ]
     },
     {
-      "from": "bc_a",
-      "to": "bc_b",
+      "from": "a",
+      "to": "b0",
       "read": "b",
       "pop": [
         "Z"
       ],
       "push": [
-        "B",
+        "Y",
         "Z"
       ]
     },
     {
-      "from": "bc_a",
-      "to": "accept",
+      "from": "a",
+      "to": "extra0",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "good",
       "read": "d",
       "pop": [
         "Z"
@@ -185,8 +234,41 @@
       ]
     },
     {
-      "from": "bc_b",
-      "to": "bc_b",
+      "from": "equal",
+      "to": "extra0",
+      "read": "c",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "equal",
+      "to": "good",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "good",
+      "to": "good",
+      "read": "d",
+      "pop": [
+        "Z"
+      ],
+      "push": [
+        "Z"
+      ]
+    },
+    {
+      "from": "b0",
+      "to": "b0",
       "read": "b",
       "pop": [
         "B"
@@ -197,8 +279,8 @@
       ]
     },
     {
-      "from": "bc_b",
-      "to": "bc_c",
+      "from": "b0",
+      "to": "c0",
       "read": "c",
       "pop": [
         "B"
@@ -206,8 +288,8 @@
       "push": []
     },
     {
-      "from": "bc_c",
-      "to": "bc_c",
+      "from": "c0",
+      "to": "c0",
       "read": "c",
       "pop": [
         "B"
@@ -215,16 +297,287 @@
       "push": []
     },
     {
-      "from": "bc_c",
-      "to": "accept",
+      "from": "b0",
+      "to": "clear",
       "read": "d",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B"
+      ]
+    },
+    {
+      "from": "c0",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B"
+      ]
+    },
+    {
+      "from": "b0",
+      "to": "b0",
+      "read": "b",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "B",
+        "Y"
+      ]
+    },
+    {
+      "from": "b0",
+      "to": "equal",
+      "read": "c",
+      "pop": [
+        "Y"
+      ],
+      "push": []
+    },
+    {
+      "from": "c0",
+      "to": "equal",
+      "read": "c",
+      "pop": [
+        "Y"
+      ],
+      "push": []
+    },
+    {
+      "from": "b0",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "Y"
+      ]
+    },
+    {
+      "from": "c0",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "Y"
+      ]
+    },
+    {
+      "from": "b1",
+      "to": "b1",
+      "read": "b",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B",
+        "B"
+      ]
+    },
+    {
+      "from": "b1",
+      "to": "c1",
+      "read": "c",
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "c1",
+      "to": "c1",
+      "read": "c",
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "b1",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B"
+      ]
+    },
+    {
+      "from": "c1",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "B"
+      ],
+      "push": [
+        "B"
+      ]
+    },
+    {
+      "from": "b1",
+      "to": "b1",
+      "read": "b",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "B",
+        "Y"
+      ]
+    },
+    {
+      "from": "b1",
+      "to": "equal",
+      "read": "c",
+      "pop": [
+        "Y"
+      ],
+      "push": []
+    },
+    {
+      "from": "c1",
+      "to": "equal",
+      "read": "c",
+      "pop": [
+        "Y"
+      ],
+      "push": []
+    },
+    {
+      "from": "b1",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "Y"
+      ]
+    },
+    {
+      "from": "c1",
+      "to": "clear",
+      "read": "d",
+      "pop": [
+        "Y"
+      ],
+      "push": [
+        "Y"
+      ]
+    },
+    {
+      "from": "extra0",
+      "to": "extra0",
+      "read": "c",
       "pop": [
         "Z"
       ],
       "push": [
         "Z"
       ]
+    },
+    {
+      "from": "extra1",
+      "to": "extra1",
+      "read": "c",
+      "pop": [
+        "A"
+      ],
+      "push": [
+        "A"
+      ]
+    },
+    {
+      "from": "extra1",
+      "to": "extra1",
+      "read": "c",
+      "pop": [
+        "X"
+      ],
+      "push": [
+        "X"
+      ]
+    },
+    {
+      "from": "extra1",
+      "to": "dplus",
+      "read": "d",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "extra1",
+      "to": "dzero",
+      "read": "d",
+      "pop": [
+        "X"
+      ],
+      "push": []
+    },
+    {
+      "from": "clear",
+      "to": "clear",
+      "read": null,
+      "pop": [
+        "B"
+      ],
+      "push": []
+    },
+    {
+      "from": "clear",
+      "to": "clear",
+      "read": null,
+      "pop": [
+        "Y"
+      ],
+      "push": []
+    },
+    {
+      "from": "clear",
+      "to": "dplus",
+      "read": null,
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "clear",
+      "to": "dzero",
+      "read": null,
+      "pop": [
+        "X"
+      ],
+      "push": []
+    },
+    {
+      "from": "dplus",
+      "to": "dplus",
+      "read": "d",
+      "pop": [
+        "A"
+      ],
+      "push": []
+    },
+    {
+      "from": "dplus",
+      "to": "dzero",
+      "read": "d",
+      "pop": [
+        "X"
+      ],
+      "push": []
     }
-  ],
-  "title": "Выбор проверяемого равенства показателей"
+  ]
 }

@@ -9,7 +9,6 @@ from tfl.cfg import parse_cfg
 from tfl.lang import from_predicate
 from tfl.parse import cyk
 from tfl.pda import PDA, Transition
-from tfl.pump import defeats_dcfl
 from tfl.words import iter_words
 
 FIX = Path(__file__).parent / 'fixtures/seminar_dec05'
@@ -18,11 +17,12 @@ H = '''S -> a U | a V | b W | c
 U -> a U b | a V b | b W b | c b
 V -> a V a | b W a | c a
 W -> a V b | b W b | c b'''
-UNION = '''S -> P C d | A Q d
-P -> a P b | eps
+UNION = '''S -> a S d | T | A Q D
+T -> b T | C
 C -> c C | eps
 A -> a A | eps
-Q -> b Q c | eps'''
+Q -> b Q c | eps
+D -> d D | eps'''
 
 
 def load(name):
@@ -43,11 +43,11 @@ def mirror_predicate(word):
 
 
 def union_predicate(word):
-    match = re.fullmatch(r'(a*)(b*)(c*)d', word)
+    match = re.fullmatch(r'(a*)(b*)(c*)(d*)', word)
     if match is None:
         return False
-    n, m, k = map(len, match.groups())
-    return n == m or m == k
+    m, n, k, i = map(len, match.groups())
+    return i == m or n == k
 
 
 def test_mls_grammar_eliminates_conflicts_without_changing_short_words():
@@ -67,7 +67,7 @@ def test_mls_grammar_eliminates_conflicts_without_changing_short_words():
 ])
 def test_pdas_against_direct_language_definitions(name, alphabet, length, predicate):
     machine = load(name)
-    assert machine.is_deterministic() == (name == 'mirror')
+    assert machine.is_deterministic()
     for word in iter_words(alphabet, length):
         assert machine.accepts(word).value == predicate(word), word
 
@@ -75,26 +75,31 @@ def test_pdas_against_direct_language_definitions(name, alphabet, length, predic
 def test_union_grammar_zero_exponents_and_each_required_branch():
     grammar, machine = parse_cfg(UNION), load('union')
     cnf = grammar.chomsky_normal_form()
-    for n in range(6):
-        for m in range(6):
-            for k in range(6):
-                word = 'a' * n + 'b' * m + 'c' * k + 'd'
-                expected = n == m or m == k
-                assert cyk(grammar, word, cnf) == expected, word
-                assert machine.accepts(word).value == expected, word
-    for n in range(1, 7):
-        assert machine.accepts('a' * n + 'b' * n + 'd').value is True
-        assert machine.accepts('a' * n + 'b' * (n - 1) + 'c' * (n - 1) + 'd').value is True
+    for m in range(5):
+        for n in range(5):
+            for k in range(5):
+                for i in range(5):
+                    word = 'a' * m + 'b' * n + 'c' * k + 'd' * i
+                    expected = i == m or n == k
+                    assert cyk(grammar, word, cnf) == expected, word
+                    assert machine.accepts(word).value == expected, word
+    assert machine.accepts('').value is True
+    assert machine.accepts('a').value is True
     assert machine.accepts('d').value is True
+    assert machine.accepts('bd').value is False
+    assert machine.accepts('bbddd').value is False
+    assert machine.accepts('abbd').value is True  # clear unpaired b, count the already read d
+    assert machine.accepts('abcdd').value is True  # inner equality ignores outer mismatch
 
 
-@pytest.mark.parametrize('p', [1, 2, 3, 4])
-def test_yu_pair_defeats_every_allowed_split(p):
-    n = 2 * p + 3
-    x, y, z = 'a' * n + 'b' * (n - 2), 'bbd', 'b' + 'c' * (n - 1) + 'd'
-    language = from_predicate(union_predicate, 'abcd')
-    result = defeats_dcfl(language, x, y, z, p, powers=(2,))
-    assert result.value is True, result
+def test_ll_bounded_residual_argument_and_crossed_completions():
+    for lookahead in range(1, 5):
+        for r in range(1, 6):
+            assert union_predicate('a' * (r + lookahead) + 'bc')
+            assert union_predicate('a' * (r + lookahead) + 'b' + 'd' * (r + lookahead))
+            for s in range(1, 6):
+                if r != s:
+                    assert not union_predicate('a' * (s + lookahead) + 'b' + 'd' * (r + lookahead))
 
 
 def test_ll_substitution_words_and_forbidden_splices():
