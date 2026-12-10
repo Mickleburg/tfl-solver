@@ -1,4 +1,4 @@
-"""Explicit capture conventions: completed, unset-as-eps, and open snapshot.
+"""The seminar uses PCRE2; other models below are separate engine regressions.
 
 The numeric grammar faithfully encodes string attributes by (v, p), where
 v is a binary word value (a=0, b=1), and p=2**length. This avoids changing
@@ -90,14 +90,20 @@ def capture_tree(grammar, blocks):
     return node('R', [suffix])
 
 
-def test_completed_capture_convention_and_initialisation():
+def test_seminar_pcre2_self_reference_without_initialising_branch_has_only_epsilon():
     node = parse_extended(EXPRESSION)
     assert validate(node).value is False
     assert validate(node, stateful=True).value is True
+    grammar = parse_attr_grammar('S -> eps')
     for word in iter_words('ab', 6):
         assert exact_matches(node, word, stateful=True) == (word == '')
+        assert grammar.accepts(word).value == (word == '')
     for word in ('aaaabbb', 'aaaabaaaabbb', 'aaaabbb' * 2):
         assert exact_matches(node, word, stateful=True) is False
+    # A legitimate initialising alternative must enable later self-references.
+    initialised = parse_extended(r'(a|b\1)*')
+    for word in ('a', 'aba', 'ababbaa'):
+        assert exact_matches(initialised, word, stateful=True) is True
 
 
 def test_previous_closed_capture_string_attributes_via_injective_encoding():
