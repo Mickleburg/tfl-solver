@@ -4,7 +4,6 @@ Finite word and pumping checks support the general proofs in the workbook.
 They do not decide CFL/DCFL membership, or certify unfinished source cards.
 """
 from collections import deque
-from pathlib import Path
 import re
 
 import pytest
@@ -105,9 +104,14 @@ def test_structure_all_twelve_types_and_no_answer_export_leak():
         assert portable(c['hint']) in keys and portable(c['solution']) in keys
         assert c['solution'] not in study
     assert '<details>' not in study+keys
-    assert 'Mickleburg' not in study+keys
+    assert not re.search(r'(?<!\w)[A-Za-z]:[\\/]|AUTHENTICATED_LOGIN|Bearer [A-Za-z0-9]',study+keys)
     assert 'R04 старого набора' not in study
     assert 'METHODS.md' not in keys
+    route=(SOURCE/'README.md').read_text(encoding='utf-8').split('## Маршрут',1)[1].split('## Покрытие типов',1)[0]
+    for identifier in UNFINISHED|INCOMPLETE:
+        assert not re.search(r'\b'+identifier+r'\b',route)
+        expected='условие неполное' if identifier in INCOMPLETE else 'ключ частичный; без оценки'
+        assert f'| {identifier} | {expected} |' in exported['RETAKE-PROGRESS.txt']
 
 
 def test_web_export_preserves_personal_progress(tmp_path):
@@ -201,8 +205,15 @@ def test_new_yu_intro_pairs(p):
 def test_strict_vs_weak_zero_exponent_is_a_real_semantic_difference():
     assert not ticket('aa')
     assert not ticket('aa',weak=True)  # G03 explicitly requires n>=1
-    # With weak comparison AND n=0 allowed the decomposition u=ε, n=0 works.
-    assert ''.count('a') <= 0
+    def weak_zero(w):
+        return any(w[j:j+2]=='aa' and w[:j].count('a')<=n
+                   for j in range(len(w)-1) for n in range(len(w)-j-1)
+                   if w[j+2:j+2+n]=='b'*n)
+    assert weak_zero('aa') and weak_zero('aaaa') and not weak_zero('aba')
+    # The G03 witness really fails if the zero exponent is accidentally allowed.
+    m=8; x='a'*m+'b'*(m-4); y='bb'; z='baa'+'b'*m
+    language=from_predicate(lambda w:bool(re.fullmatch(r'a{2,}b+(?:aab+)?',w)) and weak_zero(w),'ab')
+    assert defeats_dcfl(language,x,y,z,1,powers=(0,2)).value is False
 
 
 def summary(word):
@@ -335,3 +346,155 @@ def test_small_ll_and_intersection_results():
     g=parse_cfg('S -> a S b | T\nT -> b T a | eps'); normal=g.chomsky_normal_form()
     result={w for w in iter_words('ab',9) if cyk(g,w,normal) and 'bb' not in w and w.count('a')%3==1}
     assert result=={'ab','ba'}
+
+
+@pytest.mark.parametrize('p',range(1,5))
+def test_real_middle_factor_yu_pair(p):
+    def middle(w):
+        return bool(w) and any(set(w[n:len(w)-2*n])=={'a'}
+                               for n in range((len(w)-1)//3+1))
+    n=2*p+3
+    x='b'*n+'a'+'b'*(2*n-1); y='b'; z='ba'+'b'*(6*n+2)
+    result=defeats_dcfl(from_predicate(middle,'ab'),x,y,z,p,powers=(0,2))
+    assert result.value is True,result
+
+
+@pytest.mark.parametrize('p',range(1,5))
+def test_split_occurrences_reduction_middle_symbol_yu_pair(p):
+    n=2*p+3
+    middle=lambda w:len(w)%2==1 and w[len(w)//2]=='d'
+    x='c'*n+'d'+'c'*(n-1); y='c'; z='c'*(n+2)+'d'+'c'*(3*n+2)
+    result=defeats_dcfl(from_predicate(middle,'cd'),x,y,z,p,powers=(0,2))
+    assert result.value is True,result
+
+
+def test_split_occurrences_coding_checks_all_possible_cuts():
+    def cut_accepts(w):
+        return any(occurrences(w[:j],'ab')==occurrences(w[j:],'ba') for j in range(len(w)+1))
+    assert not cut_accepts('aba') and cut_accepts('abba')
+    for w in iter_words('cd',9):
+        if len(w)%2==0: continue
+        encoded=''.join('ab' if x=='c' else 'abb' for x in w)+'a'
+        assert cut_accepts(encoded)==(w[len(w)//2]=='d'),w
+
+
+def test_completed_capture_expression_and_printed_grammar():
+    pattern=re.search(r'`(\^[^`]+)`',CARDS['E04']['condition'])[1]
+    expression=re.compile(pattern)
+    assert 'S→b b | a a T a a b' in CARDS['E04']['solution']
+    g=parse_cfg('S -> b b | a a T a a b\nT -> a T a | b'); normal=g.chomsky_normal_form()
+    for w in iter_words('ab',10):
+        m=re.fullmatch(r'(a*)b(a*)b',w)
+        expected=bool(m) and m[1]==m[2] and len(m[1])!=1
+        assert bool(expression.fullmatch(w))==expected,w
+        assert cyk(g,w,normal)==expected,w
+
+
+def subsequence_machine(parity=False):
+    separator='#' if parity else 'c'
+    transitions=[]
+    def add(src,read,top,push,dst):
+        transitions.append(Transition(src,read,(top,),tuple(push),dst))
+    for top in ('a','b','Z₀'):
+        for x in 'ab': add('p',x,top,(x,top),'p')
+        add('p',separator,top,(top,),'r0')
+    for e in range(2 if parity else 1):
+        for top in ('a','b','Z₀'):
+            for x in 'ab':
+                nxt=e^(x=='b') if parity else 0
+                add(f'r{e}',x,top,(top,),f'wait{x}{nxt}')
+            if not parity or e==1: add(f'r{e}','$',top,(top,),'f')
+        for x in 'ab':
+            for y in 'ab':
+                add(f'wait{x}{e}','',y,(),f'r{e}' if x==y else f'wait{x}{e}')
+    return PDA('p',('Z₀',),tuple(transitions),frozenset({'f'}),'state')
+
+
+@pytest.mark.parametrize('parity',[False,True])
+def test_greedy_pda_and_buffering_against_subsequence_predicate(parity):
+    machine=subsequence_machine(parity)
+    assert machine.is_deterministic()
+    separator='#' if parity else 'c'
+    for raw in iter_words('abc',7):
+        w=raw.replace('c',separator)
+        if w.count(separator)!=1: expected=False
+        else:
+            left,right=w.split(separator)
+            remaining=iter(left[::-1])
+            expected=all(any(x==y for y in remaining) for x in right)
+            expected=expected and (not parity or right.count('b')%2==1)
+        assert machine.accepts(w+'$').value==expected,w
+
+
+def test_pda_to_cfg_from_expanded_printed_transition_families():
+    transitions=[]
+    for line in CARDS['G19']['condition'].splitlines():
+        parts=[p.strip() for p in line.strip('|').split('|')]
+        if len(parts)!=5 or not parts[0].startswith('q'): continue
+        source,read,top,target,push=parts
+        for src in (('q₀','q₁','q₂') if source=='qᵢ' else (source,)):
+            for x in (('A','Z₀') if top=='X' else (top,)):
+                replacement=push.replace('X',x)
+                tokens=() if replacement=='ε' else tuple(re.findall(r'Z₀|A',replacement))
+                transitions.append(Transition(src,'' if read=='ε' else read,(x,),tokens,target))
+    pda=PDA('q₀',('Z₀',),tuple(transitions),frozenset({'qf'}),'state')
+    g=parse_cfg('S -> a S c | T\nT -> b T c | eps'); normal=g.chomsky_normal_form()
+    for w in iter_words('abc',7):
+        expected=bool(re.fullmatch(r'a*b*c*',w)) and w.count('a')+w.count('b')==w.count('c')
+        assert pda.accepts(w).value==expected,w
+        assert cyk(g,w,normal)==expected,w
+
+
+def test_end_marker_dpda_for_ll_language_from_printed_families():
+    transitions=[]
+    pattern=r'([pqr]) —([abc$]),(X|A|Z₀)/(AX|X|ε|Z₀)→([pqrf])'
+    for src,read,top,push,dst in re.findall(pattern,CARDS['G18']['solution']):
+        for x in (('A','Z₀') if top=='X' else (top,)):
+            replacement=push.replace('X',x)
+            tokens=() if replacement=='ε' else tuple(re.findall(r'Z₀|A',replacement))
+            transitions.append(Transition(src,read,(x,),tokens,dst))
+    assert len(transitions)==10
+    pda=PDA('p',('Z₀',),tuple(transitions),frozenset({'f'}),'state')
+    assert pda.is_deterministic()
+    for w in iter_words('abc',7):
+        expected=(bool(re.fullmatch(r'a*b*',w)) and w.count('a')==w.count('b')
+                  or bool(re.fullmatch(r'a*c',w)))
+        assert pda.accepts(w+'$').value==expected,w
+
+
+def test_visible_stack_construction_handles_types_and_empty_stack():
+    transitions=[]
+    for q in ('q0','q1'):
+        for top in ('Z','A0','B0','A','B'):
+            for x,symbol in (('a','A'),('b','B')):
+                pushed=symbol+'0' if q=='q0' else symbol
+                transitions.append(Transition(q,x,(top,),(pushed,top),'q1'))
+            transitions.append(Transition(q,'x',(top,),(top,),q))
+    for read,symbol in (('c','A'),('d','B')):
+        for top in (symbol,symbol+'0'):
+            transitions.append(Transition('q1',read,(top,),(),'q0' if top.endswith('0') else 'q1'))
+    pda=PDA('q0',('Z',),tuple(transitions),frozenset({'q0'}),'state')
+    assert pda.is_deterministic()
+    def balanced(w):
+        stack=[]
+        for x in w:
+            if x in 'ab': stack.append(x)
+            elif x in 'cd':
+                if not stack or stack.pop()!=('a' if x=='c' else 'b'): return False
+        return not stack
+    for w in iter_words('abcdx',5):
+        assert pda.accepts(w).value==balanced(w),w
+
+
+def test_srs_reported_universal_language_has_an_invariant_counterexample():
+    rules=(('aab','ba'),('baa','ba'),('aa','ab'))
+    assert not any(left in 'b' for left,_ in rules)
+    assert all('a' in right for _,right in rules)
+    for w in iter_words('ab',6):
+        if 'a' not in w: continue
+        for left,right in rules:
+            for i in range(len(w)):
+                if w.startswith(left,i):
+                    assert 'a' in w[:i]+right+w[i+len(left):]
+    # Thus a positive-a seed cannot reach bb, and the zero-a seed is fixed at b.
+    assert 'a' not in 'bb' and 'bb'!='b'

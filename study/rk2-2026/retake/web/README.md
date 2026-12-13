@@ -1,7 +1,12 @@
 # Загрузка нового набора в ChatGPT Web
 
-Прикрепи три файла: RETAKE-STUDY.txt, RETAKE-KEYS.txt, RETAKE-PROGRESS.txt.
-Вставь текст из ../START.txt в сообщение и отправь. Не вставляй весь ключ
+Прикрепи три файла:
+
+- [RETAKE-STUDY.txt](RETAKE-STUDY.txt) — маршрут, теория и условия.
+- [RETAKE-KEYS.txt](RETAKE-KEYS.txt) — подсказки и решения для помощника.
+- [RETAKE-PROGRESS.txt](RETAKE-PROGRESS.txt) — твой прогресс.
+
+Вставь текст из [START.txt](../START.txt) в сообщение и отправь. Не вставляй весь ключ
 в первое сообщение. В конце занятия сохрани предложенный текст прогресса
 в свою копию RETAKE-PROGRESS.txt и используй её в следующем чате.
 
