@@ -1,9 +1,11 @@
 """Independent checks of the reconstructed RK2 cards and new exercises.
 
 Finite word and pumping checks support the general proofs in the workbook.
-They do not decide CFL/DCFL membership, or certify unfinished source cards.
+They do not decide CFL/DCFL membership or reconstruct missing exam text.
 """
 from collections import deque
+from functools import lru_cache
+from itertools import product
 import re
 
 import pytest
@@ -13,13 +15,14 @@ from tfl.lang import from_predicate
 from tfl.parse import cyk
 from tfl.pda import PDA, Transition
 from tfl.pump import defeats_cf, defeats_dcfl
+from tfl.srs import parse_srs
 from tfl.words import iter_words
-from tools.build_rk2_retake_pack import SOURCE, UNFINISHED, INCOMPLETE, cards, documents, write
+from tools.build_rk2_retake_pack import SOURCE, cards, documents, write
 from tools.check_task_answer import check_document, check_github_syntax
 
 REAL = (SOURCE/'REAL-TASKS.md').read_text(encoding='utf-8')
 NEW = (SOURCE/'PRACTICE.md').read_text(encoding='utf-8')
-CARDS = {c['id']: c for c in cards(REAL, 'E', 20)+cards(NEW, 'G', 19)}
+CARDS = {c['id']: c for c in cards(REAL, 'E', 20)+cards(NEW, 'G', 31)}
 
 
 def occurrences(w, p):
@@ -89,7 +92,7 @@ def test_structure_all_twelve_types_and_no_answer_export_leak():
     # Literal regex anchors/end markers in inline code are not LaTeX formulas.
     assert not set(check_github_syntax(REAL))-{'math-in-code'}
     assert not set(check_github_syntax(NEW))-{'math-in-code'}
-    assert set(CARDS) == {f'E{i:02}' for i in range(1,21)} | {f'G{i:02}' for i in range(1,20)}
+    assert set(CARDS) == {f'E{i:02}' for i in range(1,21)} | {f'G{i:02}' for i in range(1,32)}
     types = set()
     for c in CARDS.values():
         if c['id'].startswith('G'):
@@ -108,10 +111,11 @@ def test_structure_all_twelve_types_and_no_answer_export_leak():
     assert 'R04 старого набора' not in study
     assert 'METHODS.md' not in keys
     route=(SOURCE/'README.md').read_text(encoding='utf-8').split('## Маршрут',1)[1].split('## Покрытие типов',1)[0]
-    for identifier in UNFINISHED|INCOMPLETE:
-        assert not re.search(r'\b'+identifier+r'\b',route)
-        expected='условие неполное' if identifier in INCOMPLETE else 'ключ частичный; без оценки'
-        assert f'| {identifier} | {expected} |' in exported['RETAKE-PROGRESS.txt']
+    assert set(re.findall(r'\b[EG]\d\d\b', route)) == set(CARDS)
+    for identifier in ('E16', 'E19', 'E20'):
+        assert 'Учебный вариант' in CARDS[identifier]['condition']
+    assert all('не завершена' not in card['solution'] for card in CARDS.values())
+    assert 'PCRE2' in study and 'растущий с p' in study
 
 
 def test_web_export_preserves_personal_progress(tmp_path):
@@ -498,3 +502,230 @@ def test_srs_reported_universal_language_has_an_invariant_counterexample():
                     assert 'a' in w[:i]+right+w[i+len(left):]
     # Thus a positive-a seed cannot reach bb, and the zero-a seed is fixed at b.
     assert 'a' not in 'bb' and 'bb'!='b'
+
+
+def test_e10_constructive_reverse_path_replays_in_the_given_srs():
+    rules = parse_srs('aab -> ba\nbaa -> ba\naa -> ab')
+    for word in iter_words('ab', 8):
+        if set(word) != {'a', 'b'}:
+            continue
+        w = word
+        while w.endswith('a'):
+            pos = w.rfind('b')
+            prev = w[:pos] + 'aab' + w[pos+2:]
+            assert w in rules.step(prev)
+            w = prev
+        while 'b' in w[:-1]:
+            left, right = ('ab', 'aa') if 'ab' in w[:-1] else ('ba', 'aab')
+            prev = w[:-1].replace(left, right, 1) + 'b'
+            assert w in rules.step(prev)
+            w = prev
+        assert re.fullmatch('a+b', w)
+    # A finite set of seeds may miss very long ancestors. This checks only
+    # the forward inclusion, independently of the constructive paths above.
+    reached = rules.closure(['a'*i+'b' for i in range(10)], max_len=10).words
+    assert 'b' in reached and all(w == 'b' or set(w) == {'a','b'} for w in reached)
+
+
+def test_e12_gap_saturation_equals_direct_rewriting_in_both_directions():
+    limit = 14
+    seeds = ['a'*i+'b'*(2*i) for i in range(limit//3+1)]
+    reached = parse_srs('aa -> aaa\nb -> aba').closure(seeds, max_len=limit).words
+    # Enumerate independently the outputs of the grammar then transducer.
+    def extend(gaps, budget):
+        if not gaps:
+            yield ''
+            return
+        length = len(gaps[0])
+        for extra in range(budget+1 if length >= 2 else 1):
+            for rest in extend(gaps[1:], budget-extra):
+                yield 'a'*(length+extra) + ('b' if len(gaps)>1 else '') + rest
+    predicted = set()
+    for seed in seeds:
+        for images in product(('b', 'aba', 'aabaa'), repeat=seed.count('b')):
+            base = 'a'*seed.count('a')+''.join(images)
+            if len(base) <= limit:
+                predicted.update(extend(base.split('b'), limit-len(base)))
+    assert reached == predicted
+
+
+@pytest.mark.parametrize('p', range(1, 5))
+def test_e08_all_attribute_trees_and_pump_windows(p):
+    @lru_cache(None)
+    def values(w):
+        result = set()
+        half = len(w)//2
+        if w.startswith('b') and len(w)%2 and w[half+1:] == 'b'*half:
+            result.add(w[1:].count('b'))
+        for i in range(1,len(w)):
+            if w[i]=='b':
+                for left in values(w[:i]):
+                    result.update(left-right for right in values(w[i:]) if left>right)
+        return result
+
+    language = from_predicate(lambda w: bool(re.fullmatch('ba+b+a+b+', w) and values(w)), 'ab')
+    n = 3*p+3
+    word = 'b'+'a'*(n+1)+'b'*(n+2)+'a'*n+'b'*n
+    assert defeats_cf(language, word, p, powers=(0,2)).value is True
+
+
+@pytest.mark.parametrize('p', range(1, 6))
+def test_e17_inverse_image_checks_every_marker_position(p):
+    marker = 'bbaabbaabb'
+    h = str.maketrans({'A':'a', 'B':'ba', 'X':marker, 'C':'b', 'D':'ab'})
+
+    def inverse(w):
+        if not re.fullmatch(r'A+B+XC+D+', w):
+            return False
+        image = w.translate(h)
+        cuts = [i for i in range(len(image)) if image.startswith(marker,i)]
+        assert len(cuts)==1
+        u,v = image[:cuts[0]], image[cuts[0]+len(marker):]
+        return u.count('a')==v.count('b') and occurrences(u,'aa')>occurrences(v,'bb')
+
+    word = 'A'*(p+1)+'B'*p+'X'+'C'*p+'D'*(p+1)
+    assert defeats_cf(from_predicate(inverse, 'ABXCD'), word, p, powers=(0,2)).value is True
+
+
+def test_g20_closure_after_shift_and_printed_edges():
+    g = parse_cfg('S -> a A | a B\nA -> C b\nB -> c\nC -> c | eps')
+    states, edges = g.lr0_states()
+    actual = [{str(item).replace(' ','') for item in state} for state in states]
+    numbers = {}
+    for line in code('G20').splitlines():
+        name, items = line.split(': ')
+        positions = {x.replace(' ','').replace('·','•') for x in items.split('; ')}
+        numbers[name] = actual.index(positions)
+    assert sorted(numbers.values()) == list(range(len(states)))
+    arcs = re.findall(r'(I\d+) −(\w)→ (I\d+)', CARDS['G20']['solution'])
+    assert {(numbers[i],x):numbers[j] for i,x,j in arcs} == edges
+    assert {c.kind for c in g.lr0_conflicts()} == {'shift/reduce','reduce/reduce'}
+
+
+def test_g21_every_nullable_position_and_cnf():
+    original = parse_cfg('S -> A B A | eps\nA -> a | eps\nB -> b | eps')
+    parts = {''.join(p.rhs) for p in original.remove_epsilon().productions if p.lhs=='S'}
+    assert parts == {'ABA','BA','AA','AB','A','B'}
+    cnf = parse_cfg(code('G21'))
+    for rule in cnf.productions:
+        assert cnf.start not in rule.rhs
+        assert (len(rule.rhs)==2 and set(rule.rhs) <= cnf.nonterminals
+                or len(rule.rhs)==1 and rule.rhs[0] in cnf.terminals
+                or not rule.rhs and rule.lhs==cnf.start)
+    for w in iter_words('ab',5):
+        assert cyk(cnf,w,cnf) == bool(re.fullmatch('a?b?a?', w))
+
+
+def test_g22_all_bases_keep_the_same_tail():
+    g = parse_cfg(code('G22'))
+    assert not g.left_recursive()
+    normal = g.chomsky_normal_form()
+    for w in iter_words('abcde',5):
+        assert cyk(g,w,normal) == bool(re.fullmatch('c|(?:ca|e)?(?:ba|d)*b',w)), w
+
+
+@pytest.mark.parametrize('p', range(1,5))
+def test_new_pumping_pairs_and_srs_boundaries(p):
+    def two_tests(w):
+        return bool(re.fullmatch('a*b*c*',w)) and w.count('b') in (
+            2*w.count('a')+1, w.count('c')+1)
+    n = 2*p+3
+    assert defeats_dcfl(from_predicate(two_tests,'abc'), 'a'*n+'b'*(2*n-1),
+                        'bb','b'+'c'*(2*n-1),p,powers=(2,)).value is True
+    srs = parse_srs('ab -> aabb')
+    descendants = srs.closure(['a'*i+'b'*i+'c'*i for i in range(p+2)], max_len=4*(p+1)).words
+    expected = {'a'*m+'b'*m+'c'*i for i in range(1,p+2)
+                for m in range(i,2*(p+1)+1) if 2*m+i<=4*(p+1)} | {''}
+    assert descendants == expected
+    assert defeats_cf(from_predicate(descendants.__contains__, 'abc'),
+                      'a'*(p+1)+'b'*(p+1)+'c'*(p+1),p,powers=(0,2)).value is True
+
+
+def test_g26_prefix_reduction_when_zero_is_allowed():
+    for w in iter_words('ab',10):
+        v = 'ab'+w
+        assert ticket(w) == any(v[i:i+2]=='aa' and v[i+2:].startswith('b'*v[:i].count('a'))
+                                for i in range(len(v)-1))
+
+
+def test_g27_printed_dpda_matches_independent_split_counts():
+    transitions = []
+    for line in code('G27').splitlines():
+        states, _, dest, symbol, op = line.split()
+        top, repl = op.split('/')
+        for src in states.split(','):
+            for mark in ('M','Z₀') if top=='X' else (top,):
+                push = re.findall('Z₀|[MAC]', repl.replace('X',mark))
+                assert ''.join(push) == repl.replace('X',mark).replace('ε','')
+                transitions.append(Transition(src,symbol.rstrip(','),(mark,),tuple(push),dest))
+    machine = PDA('q',('Z₀',),tuple(transitions),frozenset({'f'}),'state')
+    assert machine.is_deterministic()
+    for word in iter_words('abc#',6):
+        m = re.fullmatch(r'([ab]*)#(b*)([ac]*)',word)
+        expected = bool(m and occurrences(m[1],'ab') <= len(m[2])
+                        and m[3].count('a') == m[3].count('c'))
+        assert machine.accepts(word+'⊣').value == expected, word
+
+
+def test_g28_signed_boundary_is_exact_including_overlaps():
+    weight = lambda w: occurrences(w,'aa') - 2*occurrences(w,'bb')
+    for w in iter_words('ab',9):
+        for i in range(1,len(w)):
+            assert weight(w) == weight(w[:i])+weight(w[i:])+weight(w[i-1:i+1])
+
+
+@pytest.mark.parametrize('identifier,alphabet,expected', [
+    ('G29','abcd',lambda w: bool(re.fullmatch('a*b*c*d*',w)) and
+        w.count('a')+2*w.count('b')==w.count('c')+w.count('d')),
+    ('G30','abc',lambda w: w.count('c')==1 and 'aa' not in w and
+        w.split('c')[0][::-1].translate(str.maketrans('ab','ba'))==w.split('c')[1])
+])
+def test_new_printed_cfg_keys(identifier,alphabet,expected):
+    g = parse_cfg(code(identifier))
+    normal = g.chomsky_normal_form()
+    for w in iter_words(alphabet,6):
+        assert cyk(g,w,normal) == expected(w), w
+
+
+def test_g31_lookahead_includes_following_symbols():
+    prefixes = lambda suffix,k: {(a+suffix)[:k] for a in ('','a')}
+    assert len(prefixes('ab',1))==1 and len(prefixes('ab',2))==2
+    assert prefixes('ab',2) & prefixes('ac',2) == {'aa'}
+
+
+def test_e16_allowing_empty_parts_matches_all_cuts():
+    for w in iter_words('ab', 7):
+        good = any(w[:i].count('a')==w[j:].count('a')
+                   and ('b' in w[i:j] or re.fullmatch('b+a+', w[j:]))
+                   for i in range(len(w)+1) for j in range(i,len(w)+1))
+        assert good == ('b' in w)
+
+
+def test_e19_and_g23_completed_captures():
+    # These groups always complete before use. Native PCRE2 was also
+    # checked independently, without a runtime dependency on its library.
+    e19 = re.compile(re.search(r'`(\^[^`]+)`', CARDS['E19']['condition'])[1])
+    last, whole = map(re.compile, re.findall(r'^\^.*\$$', CARDS['G23']['condition'], re.M))
+    for w in iter_words('abc', 8):
+        u, sep, v = w.partition('c')
+        assert bool(last.fullmatch(w)) == bool(re.fullmatch('[ab]*(aca|bcb)',w))
+        assert bool(whole.fullmatch(w)) == bool(sep and u and u==v)
+        token = 'a' if u.endswith('a') else 'bb'
+        assert bool(e19.fullmatch(w)) == bool(sep and re.fullmatch('(?:a|bb)+',u)
+                                               and v==token+u)
+
+
+def test_e20_comparison_in_every_subtree():
+    @lru_cache(None)
+    def values(w):
+        result = {0} if w=='b' else set()
+        if re.fullmatch('ba*ba*', w) and w[1:]==w[1:][::-1]:
+            result.add(len(w)-2)
+        for i,x in enumerate(w):
+            if x=='a':
+                result.update(l+1+r for l in values(w[:i]) for r in values(w[i+1:]) if l!=r)
+        return result
+
+    assert not values('bab') and values('babaab')=={3}
+    for w in iter_words('ab', 9):
+        assert values(w) <= {w.count('a')}
