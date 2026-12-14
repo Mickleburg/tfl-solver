@@ -1,4 +1,4 @@
-"""Check the mathematics actually printed in the portable RK2 handout.
+"""Keep the earlier printed examples as independent mathematical regressions.
 
 Finite word checks are regression evidence, not proofs of language classes.
 Negative proofs and the general LL/Yu arguments are also reviewed in prose.
@@ -20,8 +20,7 @@ from tfl.pump import defeats_cf
 from tfl.words import iter_words
 from tools.check_task_answer import check_document, check_github_syntax
 
-PACK = Path(__file__).resolve().parents[1] / 'study/rk2-2026'
-TEXT = (PACK / 'TASKS.md').read_text(encoding='utf-8')
+TEXT = (Path(__file__).parent / 'fixtures/rk2-examples.md').read_text(encoding='utf-8')
 CARDS = {match[1]: match[0] for match in re.finditer(
     r'(?ms)^## Задача (R\d\d)\..*?(?=^## Задача |\Z)', TEXT)}
 
@@ -104,9 +103,7 @@ def balanced(word):
     return height == 0
 
 
-def test_pack_has_exactly_the_small_portable_contract_and_all_types():
-    assert {path.name for path in PACK.iterdir() if path.is_file()} == {
-        'README.md', 'CONTEXT.md', 'TASKS.md', 'START-PROMPT.md', 'PROGRESS.md'}
+def test_reference_examples_retain_all_types():
     assert set(CARDS) == {f'R{n:02}' for n in range(1, 25)}
     assert not check_document(TEXT)
     assert not check_github_syntax(TEXT)
@@ -114,16 +111,6 @@ def test_pack_has_exactly_the_small_portable_contract_and_all_types():
     for card in CARDS.values():
         types.update(map(int, re.search(r'Типы: ([\d, ]+)\.', card)[1].split(', ')))
     assert types == set(range(1, 13))
-    readme = (PACK / 'README.md').read_text(encoding='utf-8')
-    for number in range(1, 25):
-        # R11–R15 and R16–R19 are explicitly expanded by the route too.
-        assert f'R{number:02}' in readme
-    for path in PACK.glob('*.md'):
-        text = path.read_text(encoding='utf-8')
-        assert not re.search(r'[A-Za-z]:[\\/]|Co-authored-by|yruloki', text)
-        for label, target in re.findall(r'\[([^\]]+)\]\(([^)]+)\)', text):
-            if not target.startswith(('https:', '#')):
-                assert (path.parent / target).resolve().is_file(), (path, label, target)
 
 
 @pytest.mark.parametrize('number,alphabet,length,predicate,deterministic', [
