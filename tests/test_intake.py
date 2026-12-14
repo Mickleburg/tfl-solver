@@ -78,6 +78,28 @@ def test_srs_and_basis_are_recognized():
     assert "правила SRS" in found and "базис" in found
 
 
+@pytest.mark.parametrize(("text", "check"), [
+    ("Построить LR(0) для S → aA, A → B, B → b", "после каждого сдвига"),
+    ("Привести к НФ Хомского S → ABA, A → ε | a", "подмножества вхождений"),
+    ("Устранить левую рекурсию S → Sa | b | c", "к каждой основе"),
+    ("Проверить ДКС для {a^n b^m c^k | n=m или m=k}", "растущим с p"),
+    ("Применить лемму Ю", "обе альтернативы"),
+    (r"Регулярное выражение ((aa+)\2b\1bb)*", "PCRE2"),
+    (SRS_BASIS, "ноль шагов"),
+])
+def test_rk2_checks_survive_seminar_lookup(text, check):
+    result = analyse(text, "РК2", seminar_index=load_seminar_index())
+    assert check in result.report()
+    assert check in result.solver_briefing()
+
+
+def test_course_memory_default_does_not_override_an_explicit_dialect_or_lab():
+    text = r"Регулярное выражение (a)\1"
+    assert "регулярность" not in names(find_asks(text))
+    assert not analyse(text + " в CSY", "РК2").rk2_checks()
+    assert not analyse(text, "ЛР2").rk2_checks()
+
+
 def test_grammar_rules_are_not_mistaken_for_srs():
     """`S → aSb` — правило грамматики, а не переписывания."""
     found = names(find_features("S →aSb | ε"))

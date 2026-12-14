@@ -91,6 +91,7 @@ FEATURES: dict[str, re.Pattern[str]] = {
     # и без этого всякое условие ЛР5 объявлялось задачей про реверс.
     "реверс": re.compile(r"(?<![A-Z])[a-zA-Zω]\s*R\b|wR|\bреверс|обращени"),
     "регулярное выражение": re.compile(r"[a-z()][*∗+]|\([^)]*\|[^)]*\)"),
+    "обратные ссылки": re.compile(r"\\[1-9]|обратн\w+\s+ссылк|регуляр\w*(?:\s+выражени\w*)?\s+с\s+памят", re.I),
     "язык пар": re.compile(r"x1\s*\n?\s*y1|xi,\s*yi|верхняя строка"),
     "атрибуты как условие": re.compile(r"\.[ab]\s*[><]\s*\w+\.[ab]"),
     "накачка": re.compile(r"накачк|лемм[аеы] о разраст"),
@@ -105,10 +106,14 @@ ASKS: dict[str, re.Pattern[str]] = {
     "построить атрибутную грамматику": re.compile(
         r"постро\w*\s+атрибутн\w*\s+грамматик", re.I
     ),
-    "регулярность": re.compile(r"регуляр", re.I),  # «регулярен», «регулярна» тоже
+    "регулярность": re.compile(r"регуляр(?!\w*\s+выражени|к[а-яё]*\b)", re.I),
     "КС-свойство": re.compile(r"\bКС\b|контекстно-свободн|контекстно свободн"),
     "VPL-свойство": re.compile(r"\bVPL\b|visibly\s+pushdown", re.I),
-    "детерминизм": re.compile(r"детерминиз|детерминирован|DPDA"),
+    "детерминизм": re.compile(r"детерминиз|детерминирован|DPDA|\b(?:ДКС|DCFL)\b"),
+    "позиционный автомат": re.compile(r"позиционн\w+\s+автомат|\bLR\s*\(\s*0\s*\)", re.I),
+    "НФ Хомского": re.compile(r"\bНФХ\b|(?:нормальн\w+\s+форм\w*|НФ)\s+Хомск", re.I),
+    "левая рекурсия": re.compile(r"лев\w+\s+рекурс", re.I),
+    "лемма Ю": re.compile(r"лемм\w*\s+(?:Шен\w*\s+)?Ю\b", re.I),
     "LL-свойство": re.compile(r"\bLL\b|LL\(|LL-язык"),
     "минимальность": re.compile(r"минимальн"),
     "завершимость": re.compile(r"завершим|заверша\w*\s+ли|\bтерминир"),
@@ -258,9 +263,10 @@ def suggest_micro_methods(
 WEIGHTS: dict[str, dict[str, float]] = {
     "RK2-C": {"атрибутная грамматика": 10, "атрибуты как условие": 3, "КС-грамматика": 1},
     "RK2-A": {"правила SRS": 4, "базис": 6, "КС-грамматика": 2,
+              "позиционный автомат": 6, "НФ Хомского": 6, "левая рекурсия": 6,
               "атрибутная грамматика": -10},
     "RK2-B": {"описание языка множеством": 4, "счётчики подслов": 3, "реверс": 2,
-              "VPL-свойство": 8,
+              "VPL-свойство": 8, "обратные ссылки": 6, "лемма Ю": 6,
               "принадлежность алфавиту": 3, "конъюнкция условий": 2,
               "место в иерархии": 2, "атрибутная грамматика": -10, "базис": -4},
     "RK1-A": {"язык пар": 8, "числа в позиционной записи": 4, "регулярность": 1,
@@ -538,6 +544,29 @@ def load_seminar_index(path: pathlib.Path | None = None) -> TaskIndex:
 # Сводный разбор
 # --------------------------------------------------------------------------
 
+def _rk2_checks(text: str, hint: str | None, marks: set[str]) -> list[str]:
+    """Keep the course conventions visible even when a seminar analogy was found."""
+    if hint not in (None, "РК", "РК2", "семинар"):
+        return []
+    checks = []
+    if "позиционный автомат" in marks:
+        checks.append("LR(0) — замыкай позиции после каждого сдвига, пока не добавлены все начальные позиции нетерминалов справа от точки.")
+    if "НФ Хомского" in marks:
+        checks.append("НФХ — перебери все подмножества вхождений обнуляемых символов в каждой правой части, включая повторные вхождения.")
+    if "левая рекурсия" in marks:
+        checks.append("После подстановки добавь общий рекурсивный хвост к каждой основе βᵢ. Для основы ε останется сам хвост.")
+    if "обратные ссылки" in marks and not re.search(r"\bCSY\b", text, re.I):
+        checks.append("Для РК2 по умолчанию PCRE2. Нумеруй захваты по открывающим скобкам, проверь область квантификаторов и последнее завершённое значение. Ссылка на незаданную группу не срабатывает.")
+    if "правила SRS" in marks and (hint == "РК2" or marks & {"базис", "КС-свойство"}):
+        checks.append("Язык SRS над базисом включает ноль шагов и все промежуточные слова. Для явного вопроса о нормальных формах отбери только неприводимые.")
+    dcfl = "детерминизм" in marks and (
+        hint == "РК2" or "описание языка множеством" in marks
+        or re.search(r"\b(?:ДКС|DCFL)\b", text, re.I)
+    )
+    if "лемма Ю" in marks or dcfl:
+        checks.append("Для опровержения через Ю ищи хвост с блоком, растущим с p. Сверь первые буквы хвостов и исключи обе альтернативы для всех разбиений.")
+    return checks
+
 
 @dataclass
 class Analysis:
@@ -553,6 +582,9 @@ class Analysis:
     mode: str = "training"
     seminar_similar: tuple[tuple[float, dict], ...] = ()
     micro_methods: tuple[str, ...] = ()
+
+    def rk2_checks(self) -> list[str]:
+        return _rk2_checks(self.text, self.hint, {e.name for e in self.features + self.asks})
 
     @property
     def confident(self) -> bool:
@@ -600,6 +632,7 @@ class Analysis:
             lines.append("> Отрыва у лидера нет: класс не определён, "
                          "выбирать метод по этому списку нельзя.")
             lines.append("")
+        lines.extend(self.rk2_checks())
         if self.micro_methods:
             lines.append("**Малые шаги до основного метода:**")
             lines.append("")
@@ -656,6 +689,7 @@ class Analysis:
             lines.append(f"Кандидаты класса: {candidates} ({confidence}).")
         else:
             lines.append("Кандидаты класса: не найдены; классифицировать вручную.")
+        lines.extend(self.rk2_checks())
         if not self.seminar_similar:
             if self.micro_methods:
                 lines.append("Малые действия до основного метода:")
