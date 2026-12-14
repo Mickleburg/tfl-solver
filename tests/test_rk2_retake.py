@@ -11,6 +11,7 @@ import re
 import pytest
 
 from tfl.cfg import parse_cfg
+from tfl.intake import analyse
 from tfl.lang import from_predicate
 from tfl.parse import cyk
 from tfl.pda import PDA, Transition
@@ -129,6 +130,33 @@ def test_web_export_preserves_personal_progress(tmp_path):
     assert progress.read_text(encoding='utf-8') == 'Моя незавершённая попытка'
 
 
+def test_intake_handles_the_printed_conditions_without_titles_or_type_numbers():
+    cases = {key: analyse(re.sub(r'^Типы?: [\d, ]+\. ', '', c['condition']), 'РК2')
+             for key, c in CARDS.items()}
+    assert all(a.candidates for a in cases.values())
+    for key in ('E02','E11','E15','G25','G26','G29'):
+        assert 'описание языка множеством' in {e.name for e in cases[key].features}
+    for key in ('E04','E19','G07','G23'):
+        assert 'PCRE2' in cases[key].solver_briefing()
+    for key in ('E10','E12','G08','G24'):
+        assert 'ноль шагов' in cases[key].solver_briefing()
+        assert 'образец с переменной' not in {e.name for e in cases[key].asks}
+    for key in ('G20','G21','G22'):
+        assert cases[key].candidates[0].code == 'RK2-A' and cases[key].rk2_checks()
+    for key in ('E01','G04','G05','G27'):
+        assert 'построить МПА' in {e.name for e in cases[key].asks}
+    for key in ('E11','G06','G19','G29'):
+        asks = {e.name for e in cases[key].asks}
+        assert 'построить КС-грамматику' in asks and 'КС-свойство' not in asks
+    assert cases['G10'].candidates[0].code == 'RK2-C'
+    assert 'реверс' not in {e.name for e in cases['G20'].features}
+    assert 'реверс' in {e.name for e in cases['E18'].features}
+    assert 'дизъюнкци' not in cases['G26'].solver_briefing()
+    assert 'дизъюнкци' in cases['G25'].solver_briefing()
+    assert 'растущим с p' in cases['G26'].solver_briefing()
+    assert 'растущим с p' not in cases['G04'].solver_briefing()
+
+
 @pytest.mark.parametrize('identifier,positive,negative,weight',[
     ('E01','ab','bba',1),('G05','aba','bab',2)])
 def test_weighted_tables_and_stack_against_overlapping_substring_counts(identifier,positive,negative,weight):
@@ -204,6 +232,17 @@ def test_new_yu_intro_pairs(p):
         return bool(m) and (len(m[1])==len(m[2]) or len(m[2])==2*len(m[3]))
     L=from_predicate(crossing,'abc')
     assert defeats_dcfl(L,'a'*n+'b'*(n-2),'bb','b'+'c'*((n-1)//2),p,powers=(2,)).value is True
+
+
+@pytest.mark.parametrize('p',range(2,6))
+def test_two_short_tails_admit_the_same_pump(p):
+    m = 2*p+6
+    language = from_predicate(lambda w: filtered_ticket(w), 'ab')
+    x = 'a'*m + 'b'*(m-2)
+    for suffix in ('b', 'bb'):
+        for i in (0, 1, 2, 2*p):
+            assert 'a'*(m-1+i) + 'b'*(m-3+i) + suffix in language
+    assert defeats_dcfl(language, x, 'b', 'bb', p, powers=(0,2)).value is False
 
 
 def test_strict_vs_weak_zero_exponent_is_a_real_semantic_difference():
